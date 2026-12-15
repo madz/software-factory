@@ -143,8 +143,8 @@ flowchart TD
     F -->|Verified| G["Draft PR with<br/>evidence"]
     G --> H{"Checks and<br/>approvals?"}
     H -->|Fix| E
-    H -->|Yes, if authorized| I["Merge or queue"]
-    I --> J(["Confirm merge"])
+    H -->|Yes, if authorized| I["Merge or queue<br/>Confirm merge"]
+    I --> J(["Done"])
     classDef bookend fill:#115e59,stroke:#115e59,color:#fff
     classDef decision fill:#fff3ce,stroke:#bd7d12,color:#523400
     classDef action fill:#edf6fb,stroke:#41738a,color:#18334e
@@ -169,8 +169,8 @@ flowchart TD
     accTitle: Switch assistants at any step
     accDescr: Save progress, paste the handoff in another assistant, check current work and resume.
     Pause(["Near a limit?"]) --> Save["Save the plan,<br/>progress and files"]
-    Save --> Paste["Paste the handoff<br/>in a new assistant"]
-    Paste --> Resume(["Check and resume"])
+    Save --> Paste["Paste in a new<br/>assistant and<br/>check progress"]
+    Paste --> Resume(["Resume"])
     classDef handoff fill:#eeeaff,stroke:#7863bd,color:#34245b
     class Pause,Save,Paste,Resume handoff
 ```
