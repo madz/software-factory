@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import customers · Software Factory example</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:790px;padding:6vh 5vw;background:#f7f6f0;color:#173832;font:16px/1.5 system-ui,sans-serif}
+header,section,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{color:#4f6762;font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.08em}
+header{border-bottom:1px solid #c4d2ca;padding-bottom:16px}
+h1{font:normal clamp(36px,5vw,54px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:36px 0 10px}
+p{margin:0 0 20px;color:#52655e}
+button,select{font:600 15px system-ui;padding:12px 16px;border-radius:8px;cursor:pointer}
+button{color:white;background:#086653;border:0}
+button:hover{background:#114538}
+button.secondary{background:none;color:#175749;text-decoration:underline;text-underline-offset:3px}
+select{background:white;color:#163d34;border:1px solid #8ba39a;max-width:100%}
+section,.row{background:white;padding:22px;border:1px solid #d6ddd6;border-radius:13px}
+section{margin:24px 0 16px}
+label{display:flex;align-items:center;gap:8px}
+input{accent-color:#086653;width:18px;height:18px}
+.row{background:#ddf1e6;border-color:#bfdfca}
+.error{background:#fff1dc;border-color:#e8c292}
+footer{margin-top:26px;color:#546d63;font-size:14px}
+[hidden]{display:none}
+@media(max-width:500px){section,.row{padding:16px}header,footer{gap:4px}body{padding-top:24px}}
+</style>
+<header><b>Fern &amp; Co.</b><small>SIMULATION · J1</small></header>
+<h1>Import customers</h1>
+<p>Try a three-row import. An invalid row should stop the entire job.</p>
+<section>
+ <label for="input">Input file</label>
+ <select id="input"><option value="valid">All rows valid</option><option value="missing">Missing name on row 2</option></select>
+ <button id="run">Run import</button>
+</section>
+<div class="row" id="result">
+ <b role="status" id="message">Ready to validate 3 rows.</b>
+ <button id="fix" hidden>Fix and retry</button>
+</div>
+<footer>Sample data only. No files are uploaded.<button class="secondary" id="reset">Reset</button></footer>
+<script>
+const get=id=>document.getElementById(id);
+function preview(run){
+  const failed=run && get("input").value==="missing";
+  get("message").textContent=!run?"Ready to validate 3 rows.":failed?"Row 2 needs a name. 0 records written.":"Import complete. 3 records written.";
+  get("result").classList.toggle("error",failed);
+  get("fix").hidden=!failed;
+}
+get("input").onchange=()=>preview(false);
+get("run").onclick=()=>preview(true);
+get("fix").onclick=()=>{get("input").value="valid";preview(true);get("run").focus()};
+get("reset").onclick=()=>{get("input").value="valid";preview(false);get("input").focus()};
+</script>
+</html>
