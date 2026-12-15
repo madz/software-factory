@@ -1,4 +1,4 @@
-"""Install or update the latest Software Factory release. Requires Python 3 and curl."""
+"""Install, update or uninstall Software Factory. Requires Python 3 and curl."""
 import argparse
 from hashlib import sha256
 from io import BytesIO
@@ -38,10 +38,16 @@ def unpack(data, stage):
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("xb") as out:
                 out.write(archive.read(member))
+    check_names(stage)
+
+
+def check_names(root):
     for name in PACK:
-        skill = stage / name / "SKILL.md"
-        if not skill.is_file() or f"name: {name}".encode() not in skill.read_bytes().splitlines():
-            raise ValueError(f"Invalid skill in release: {name}")
+        skill = root / name / "SKILL.md"
+        lines = skill.read_bytes().splitlines() if skill.is_file() else []
+        header = lines[1:lines.index(b"---", 1)] if b"---" in lines[1:] else []
+        if lines[:1] != [b"---"] or f"name: {name}".encode() not in header:
+            raise ValueError(f"Missing or unrecognized skill: {skill}")
 
 
 def contents(root):
@@ -56,12 +62,12 @@ def contents(root):
     return files
 
 
-def replace(dest, stage, updating):
+def apply_changes(dest, stage, *, existing, uninstall):
     # Save local edits before touching the live folders. Rename on the same
     # filesystem so a failed swap can restore the originals without copying.
     old = stage / "previous"
     old.mkdir()
-    if updating:
+    if existing:
         root = Path.home() / ".local/state/software-factory"
         root.mkdir(parents=True, exist_ok=True)
         backup = Path(tempfile.mkdtemp(prefix="backup.", dir=root))
@@ -70,10 +76,14 @@ def replace(dest, stage, updating):
         print(f"Previous skills saved in {backup}", flush=True)
     moved, installed = [], []
     try:
-        if updating:
+        if existing:
             for name in PACK:
                 (dest / name).rename(old / name)
                 moved.append(name)
+            if contents(old) != contents(backup):
+                raise ValueError("Skills changed during backup. Check the installation and retry.")
+        if uninstall:
+            return
         for name in PACK:
             (stage / name).rename(dest / name)
             installed.append(name)
@@ -85,41 +95,56 @@ def replace(dest, stage, updating):
         raise
 
 
-def install(dest):
+def manage_pack(dest, *, uninstall):
     if dest.is_symlink() or dest.parent.is_symlink():
         raise ValueError(f"Refusing a linked skill directory: {dest}")
-    data = download("software-factory-pack.zip")
+    if not uninstall:
+        data = download("software-factory-pack.zip")
     folders = [dest / name for name in PACK]
     if any(p.is_symlink() for p in folders):
         raise ValueError("A skill folder is a symbolic link. Check the installation manually.")
-    updating = any(p.exists() for p in folders)
+    existing = any(p.exists() for p in folders)
+    if uninstall and not existing:
+        print(f"Software Factory is not installed in {dest}. No changes made.")
+        return
     license_file = dest / "software-factory/LICENSE"
-    if updating and (not all((p / "SKILL.md").is_file() for p in folders)
+    if existing and (not all((p / "SKILL.md").is_file() for p in folders)
                      or license_file.is_symlink() or not license_file.is_file()
                      or b"madz and Software Factory contributors" not in license_file.read_bytes()):
         raise ValueError("Incomplete or unfamiliar installation. Check the eight skill folders first.")
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    current = contents(dest) if existing else {}
+    if uninstall:
+        check_names(dest)
+    else:
+        dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".factory-") as tmp:
         stage = Path(tmp)
-        unpack(data, stage)
-        if updating and contents(dest) == contents(stage):
-            print(f"Already up to date in {dest}")
-            return
-        dest.mkdir(exist_ok=True)
-        replace(dest, stage, updating)
-    print(f"{'Updated' if updating else 'Installed'} eight skills in {dest}. Open a new session.")
+        if not uninstall:
+            unpack(data, stage)
+            if existing and current == contents(stage):
+                print(f"Already up to date in {dest}")
+                return
+            dest.mkdir(exist_ok=True)
+        apply_changes(dest, stage, existing=existing, uninstall=uninstall)
+    if uninstall:
+        print(f"Uninstalled eight skills from {dest}. Open a new session.")
+    else:
+        print(f"{'Updated' if existing else 'Installed'} eight skills in {dest}. Open a new session.")
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("provider", choices=["antigravity", "codex", "claude-code", *DOWNLOADS])
+    parser.add_argument("--uninstall", action="store_true", help="Back up and remove the local pack")
     scope = parser.add_mutually_exclusive_group()
-    scope.add_argument("--global", dest="user", action="store_true", help="Install for your user")
+    scope.add_argument("--global", dest="user", action="store_true", help="Use the user skills directory")
     scope.add_argument("--gemini", action="store_true", help="Use ~/.gemini/config/skills")
     args = parser.parse_args(argv)
     if args.gemini and args.provider != "antigravity":
         parser.error("--gemini is for Antigravity only")
     if args.provider in DOWNLOADS:
+        if args.uninstall:
+            parser.error("Remove uploaded skills or saved instructions in the host application.")
         if args.user:
             parser.error("--global is for local skill packs only")
         name = DOWNLOADS[args.provider]
@@ -133,11 +158,14 @@ def main(argv=None):
     if args.gemini:
         if (Path.home() / ".gemini").is_symlink():
             raise ValueError("Refusing a linked Gemini directory.")
-        install(Path.home() / ".gemini/config/skills")
-        return
-    base = Path.home() if args.user else Path.cwd()
-    folder = ".claude" if args.provider == "claude-code" else ".agents"
-    install(base / folder / "skills")
+        dest = Path.home() / ".gemini/config/skills"
+    else:
+        base = Path.home() if args.user else Path.cwd()
+        if args.uninstall and not args.user and base.samefile(Path.home()):
+            raise ValueError("Run from the project root or choose --global for the user installation.")
+        folder = ".claude" if args.provider == "claude-code" else ".agents"
+        dest = base / folder / "skills"
+    manage_pack(dest, uninstall=args.uninstall)
 
 
 if __name__ == "__main__":

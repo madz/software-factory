@@ -130,3 +130,113 @@ class Installer(unittest.TestCase):
             install.main(["codex"])
         self.assertEqual(custom.read_text(), "save me")
         self.assertEqual(len(list(self.dest.glob("*/SKILL.md"))), 8)
+
+    def test_uninstall_only_target_scope_with_recoverable_backup(self):
+        for args in (["codex"], ["codex", "--global"], ["claude-code"],
+                     ["claude-code", "--global"], ["antigravity", "--gemini"]):
+            install.main(args)
+        other_skills = [self.home / ".agents/skills", self.project / ".claude/skills",
+                        self.home / ".claude/skills", self.home / ".gemini/config/skills"]
+        custom = self.dest / "factory-plan/local.txt"
+        custom.write_text("local edit")
+        unrelated = self.dest / "factory-other"
+        unrelated.mkdir()
+        (unrelated / "SKILL.md").write_text("not ours")
+        before = install.contents(self.dest)
+        with patch.object(install, "fetch") as fetch:
+            install.main(["antigravity", "--uninstall"])
+            install.main(["codex", "--uninstall"])
+            fetch.assert_not_called()
+        self.assertEqual(list(self.dest.iterdir()), [unrelated])
+        self.assertEqual((unrelated / "SKILL.md").read_text(), "not ours")
+        backup, = self.backups.iterdir()
+        self.assertEqual(install.contents(backup), before)
+        self.assertFalse((backup / "factory-other").exists())
+        for folder in other_skills:
+            self.assertEqual(len(list(folder.glob("*/SKILL.md"))), 8)
+
+    def test_uninstall_all_destinations(self):
+        for args, path in [
+            (["codex"], self.project / ".agents"),
+            (["antigravity"], self.project / ".agents"),
+            (["codex", "--global"], self.home / ".agents"),
+            (["antigravity", "--global"], self.home / ".agents"),
+            (["antigravity", "--gemini"], self.home / ".gemini/config"),
+            (["claude-code"], self.project / ".claude"),
+            (["claude-code", "--global"], self.home / ".claude"),
+        ]:
+            with self.subTest(args=args):
+                dest = path / "skills"
+                install.main(args)
+                self.assertEqual(len(list(dest.glob("*/SKILL.md"))), 8)
+                install.main([*args, "--uninstall"])
+                self.assertFalse(any((dest / name).exists() for name in install.PACK))
+
+    def test_uninstall_absent_partial_unfamiliar_or_linked(self):
+        install.main(["codex", "--uninstall"])
+        self.assertFalse(self.dest.parent.exists())
+        install.main(["codex"])
+        skill = self.dest / "factory-pr/SKILL.md"
+        missing = skill.rename(skill.with_suffix(".saved"))
+        with self.assertRaises(ValueError):
+            install.main(["codex", "--uninstall"])
+        skill.write_text("---\nname: something-else\n---\n")
+        with self.assertRaises(ValueError):
+            install.main(["codex", "--uninstall"])
+        missing.replace(skill)
+        link = self.dest / "factory-plan/local"
+        link.symlink_to(self.home, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            install.main(["codex", "--uninstall"])
+        self.assertTrue(link.is_symlink())
+        self.assertFalse(self.backups.exists())
+        self.assertEqual(len(list(self.dest.glob("*/SKILL.md"))), 8)
+
+    def test_project_uninstall_from_home_cannot_remove_global_pack(self):
+        install.main(["codex", "--global"])
+        with patch.object(Path, "cwd", return_value=self.home), self.assertRaises(ValueError):
+            install.main(["codex", "--uninstall"])
+        self.assertTrue((self.home / ".agents/skills/software-factory/SKILL.md").is_file())
+
+    def test_uninstall_rejects_downloads_and_abbreviated_flags(self):
+        with patch.object(install, "fetch") as fetch, patch("sys.stderr", io.StringIO()):
+            for args in (["chatgpt", "--uninstall"], ["markdown", "--uninstall"],
+                         ["codex", "--un"]):
+                with self.assertRaises(SystemExit) as error:
+                    install.main(args)
+                self.assertEqual(error.exception.code, 2)
+            fetch.assert_not_called()
+        self.assertFalse(self.backups.exists())
+
+    def test_failed_uninstall_keeps_originals(self):
+        install.main(["claude-code", "--global"])
+        dest = self.home / ".claude/skills"
+        before = install.contents(dest)
+        with patch.object(shutil, "copytree", side_effect=OSError("disk full")), self.assertRaises(OSError):
+            install.main(["claude-code", "--global", "--uninstall"])
+        self.assertEqual(install.contents(dest), before)
+        rename = Path.rename
+
+        def interrupted(src, target):
+            if src == dest / "factory-review":
+                raise OSError("synthetic failure")
+            return rename(src, target)
+
+        with patch.object(Path, "rename", interrupted), self.assertRaises(OSError):
+            install.main(["claude-code", "--global", "--uninstall"])
+        self.assertEqual(install.contents(dest), before)
+
+    def test_uninstall_refuses_a_changed_backup(self):
+        install.main(["codex"])
+        before = install.contents(self.dest)
+        rename = Path.rename
+
+        def change_after_copy(src, target):
+            if src == self.dest / "factory-plan":
+                (src / "new.txt").write_text("late edit")
+            return rename(src, target)
+
+        with patch.object(Path, "rename", change_after_copy), self.assertRaises(ValueError):
+            install.main(["codex", "--uninstall"])
+        expected = {**before, Path("factory-plan/new.txt"): b"late edit"}
+        self.assertEqual(install.contents(self.dest), expected)
