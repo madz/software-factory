@@ -9,29 +9,64 @@ Turn a task or a GitHub issue into a reviewed pull request. Approve the behavior
 
 **Run the same command to install or update.** Pick your tool and paste one line into a macOS or Linux terminal with `curl` and Python 3. No GitHub login is needed. You can also [install manually](#manual-installation).
 
-For Antigravity, Codex and Claude Code, run from your **project root**. For a **global installation**, append `--global` to the same command. Use the same scope each time.
+Choose **Global** to use the skills across all your projects, or **Project** for one repository. Run a global command from any folder and a project command from the project root.
+
+Antigravity and Codex share the same skills directory. If you use both, run one command for your chosen scope.
 
 ### Antigravity
+
+**Global** · `~/.agents/skills/`
+
+```sh
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - antigravity --global
+```
+
+**Project** · `.agents/skills/`
 
 ```sh
 curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - antigravity
 ```
 
+<details>
+<summary>Antigravity only · Global installation in ~/.gemini/config/skills/</summary>
+
+If your installation uses this folder, run this command for both installs and updates.
+
+```sh
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - antigravity --gemini
+```
+
+</details>
+
 ### Codex
+
+**Global** · `~/.agents/skills/`
+
+```sh
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - codex --global
+```
+
+**Project** · `.agents/skills/`
 
 ```sh
 curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - codex
 ```
 
-Antigravity and Codex share `.agents/skills/`. Run either command once per installation. If you use `~/.gemini/config/skills/`, append `--gemini` to the Antigravity command instead.
-
 ### Claude Code
+
+**Global** · `~/.claude/skills/`
+
+```sh
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - claude-code --global
+```
+
+**Project** · `.claude/skills/`
 
 ```sh
 curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - claude-code
 ```
 
-Claude Code uses `.claude/skills/`. After installing the pack in any of these tools, start a new session and try `Use Software Factory, local only. Add an Undo action.`
+After installing the pack in any of these tools, start a new session and try `Use Software Factory, local only. Add an Undo action.`
 
 ### ChatGPT
 
@@ -39,7 +74,7 @@ Claude Code uses `.claude/skills/`. After installing the pack in any of these to
 curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - chatgpt
 ```
 
-The command prints the path to the new ZIP. Keep it zipped and upload it in [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) under **Plugins → Skills → Add → Upload**. Save any customizations first and keep one active copy. For a managed skill, ask its owner to update it.
+ChatGPT uses a workspace upload. The command prints the path to the new ZIP. Keep it zipped and upload it in [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) under **Plugins → Skills → Add → Upload**. Save any customizations first and keep one active copy. For a managed skill, ask its owner to update it.
 
 ### Other assistants
 
@@ -47,7 +82,7 @@ The command prints the path to the new ZIP. Keep it zipped and upload it in [Cha
 curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - markdown
 ```
 
-Attach the downloaded Markdown guide in a fresh chat or replace your saved instructions with its contents. Both download commands save a new copy under `~/Downloads/`.
+For reuse across chats, save the Markdown guide in your assistant’s instructions if supported. Otherwise, attach it in a fresh chat. Both download commands save a new copy under `~/Downloads/`.
 
 <details>
 <summary>How updates and backups work</summary>

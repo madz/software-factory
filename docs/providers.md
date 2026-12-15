@@ -33,6 +33,6 @@ See the [handoff procedure](../skills/software-factory/references/continuation.m
 
 ## Update or remove
 
-Rerun your [install command](../README.md#install-or-update-software-factory) from the same project to get the latest release. For a global installation, keep `--global` or the Antigravity-specific `--gemini` flag. Keep one edition per scope.
+Copy the [command for your provider and scope](../README.md#install-or-update-software-factory) again to get the latest release. Run **Global** from any folder or **Project** from the same project root. If Antigravity uses `~/.gemini/config/skills/`, choose the command for that folder. Keep one edition per scope.
 
 To uninstall the pack, move only the eight folders in the [role map](../README.md#how-the-skills-work-together) outside the skills directory and start a fresh session. For an uploaded skill use the host’s skill manager. A pasted guide has no persistent installation.
