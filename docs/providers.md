@@ -4,30 +4,7 @@ The core follows the [Agent Skills format](https://agentskills.io/specification)
 
 ## Install one edition
 
-From the target project root on macOS or Linux, paste this block for Antigravity or Codex. For Claude Code, change the destination line to `dest=.claude/skills`. It downloads the pinned public release, checks all three assets against their published hashes and stops on an existing name before copying. The checksum verifies the download against the release manifest. Review the contents before enabling skills.
-
-```sh
-(
-  set -eu
-  dest=.agents/skills
-  stage=$(mktemp -d)
-  gh release download v1.0.0 --repo madz/software-factory --dir "$stage" --pattern 'software-factory*' --pattern SHA256SUMS
-  (cd "$stage" && shasum -a 256 -c SHA256SUMS)
-  unzip -q "$stage/software-factory-pack.zip" -d "$stage/pack"
-  for src in "$stage"/pack/*; do
-    name=$(basename "$src")
-    if [ -e "$dest/$name" ] || [ -L "$dest/$name" ]; then
-      echo "Already exists: $dest/$name"
-      exit 1
-    fi
-  done
-  mkdir -p "$dest"
-  cp -R "$stage/pack/." "$dest/"
-  echo "Installed in $dest. Download directory $stage"
-)
-```
-
-Without GitHub CLI, use the [release page](https://github.com/madz/software-factory/releases/tag/v1.0.0). On Windows or any desktop, extract into a temporary folder, inspect the files and copy the eight folders into the destination above. Each skill must sit directly under the skills directory. Open a fresh session and confirm the coordinator is discoverable. The single skill is an alternative for hosts that accept only one folder.
+Follow [How to install Software Factory](../README.md#how-to-install-software-factory) for the project folders, terminal command, ChatGPT upload and copy-and-paste options. Choose one edition per host to avoid duplicate skill names.
 
 ## Invoke
 

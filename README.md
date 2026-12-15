@@ -2,13 +2,64 @@
 
 Turn a task or a GitHub issue into a reviewed pull request. Approve the behavior in a clickable HTML preview, verify the real change, and carry unfinished work to another assistant without starting over.
 
-[Download the eight skills](https://github.com/madz/software-factory/releases/download/v1.0.0/software-factory-pack.zip) · [Get one uploadable skill](https://github.com/madz/software-factory/releases/download/v1.0.0/software-factory.zip) · [Download the pasteable guide](https://github.com/madz/software-factory/releases/download/v1.0.0/software-factory.md)
+## How to install Software Factory
+
+Choose one method for your tool. You don’t need Python or a GitHub issue to get started.
+
+### Antigravity, Codex or Claude Code
+
+1. [Download the full skill pack](https://github.com/madz/software-factory/releases/download/v1.0.0/software-factory-pack.zip) and unzip it.
+2. Open the root of the project where you want to use Software Factory. Create the folder shown below if it doesn’t exist.
+3. Copy **all eight skill folders** from the extracted pack directly into that folder. Keep any existing skills. If a name already exists, follow the [update instructions](docs/providers.md#update-or-remove) first.
+4. Open a new session in that project and try the matching prompt.
+
+| Tool | Folder inside your project | First prompt |
+| --- | --- | --- |
+| Antigravity | `.agents/skills/` | `Use Software Factory, local only. Add an Undo action.` |
+| Codex | `.agents/skills/` | `$software-factory local only, add an Undo action.` |
+| Claude Code | `.claude/skills/` | `/software-factory local only, add an Undo action.` |
+
+**Check the folder layout.** In Codex or Antigravity, the entry file should be `.agents/skills/software-factory/SKILL.md`. In Claude Code, it should be `.claude/skills/software-factory/SKILL.md`. If you see an extra `software-factory-pack` folder in the path, move its eight folders up one level.
+
+<details>
+<summary>Copy-and-paste terminal install for macOS or Linux</summary>
+
+Run this from your project root with `unzip`, `shasum` and a signed-in [GitHub CLI](https://cli.github.com/). For Claude Code, change the destination to `dest=.claude/skills`. The command downloads v1.0.0, checks the release files against their published checksums and stops before copying if a skill name already exists.
+
+```sh
+(
+  set -eu
+  dest=.agents/skills
+  stage=$(mktemp -d)
+  gh release download v1.0.0 --repo madz/software-factory --dir "$stage" --pattern 'software-factory*' --pattern SHA256SUMS
+  (cd "$stage" && shasum -a 256 -c SHA256SUMS)
+  unzip -q "$stage/software-factory-pack.zip" -d "$stage/pack"
+  for src in "$stage"/pack/*; do
+    name=$(basename "$src")
+    if [ -e "$dest/$name" ] || [ -L "$dest/$name" ]; then
+      echo "Already exists: $dest/$name"
+      exit 1
+    fi
+  done
+  mkdir -p "$dest"
+  cp -R "$stage/pack/." "$dest/"
+  echo "Installed in $dest. Download directory $stage"
+)
+```
+
+</details>
+
+### ChatGPT
+
+1. [Download the single-skill ZIP](https://github.com/madz/software-factory/releases/download/v1.0.0/software-factory.zip). Leave it zipped.
+2. If your workspace supports Skills, open **Plugins → Skills → Add → Upload** and select `software-factory.zip`.
+3. Start a new chat and try `Use Software Factory, local only. Add an Undo action.`
+
+### Any assistant without skill installation
+
+[Download the Markdown guide](https://github.com/madz/software-factory/releases/download/v1.0.0/software-factory.md). Attach it to the chat or paste its contents, then add your task. If the assistant can’t access your repository, provide the relevant files and ask it to identify any checks it can’t run.
 
 ## Start in one minute
-
-**No installation.** Paste the Markdown guide into any assistant with your task. If the guide is too long for the chat, attach it as a file. A chat without repository tools can produce a plan, HTML, a draft and a handoff. It must identify what it could not run.
-
-**Project install.** Extract the full pack into `.agents/skills/` for Antigravity or Codex, or `.claude/skills/` for Claude Code. Keep the eight directories together. If your ChatGPT workspace supports Skills, upload the single-skill ZIP. Pick one edition to avoid duplicate names. See [setup, updates and removal](docs/providers.md).
 
 Try one prompt at a time.
 
