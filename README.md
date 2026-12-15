@@ -1,18 +1,18 @@
 # Software Factory
 
-Give your coding assistant a task or GitHub issue. It shows you a clickable preview, builds and tests the change after you approve it, then prepares a pull request (PR) with evidence.
+Describe what you want to change or share a GitHub issue. Your coding assistant shows you a clickable preview. Once you approve it, the assistant builds and tests the change, then prepares a **pull request (PR)** so your team can review the code and test results.
 
-[Install or update](#install-or-update-software-factory) · [Try it](#start-in-one-minute) · [Flowchart](#how-software-factory-works) · [Switch assistants](#running-out-of-context) · [Uninstall](#uninstall-software-factory)
+[Install or update](#install-or-update-software-factory) · [Try it](#start-in-one-minute) · [Meet the skills](#how-the-skills-work-together) · [Flowchart](#how-software-factory-works) · [Switch assistants](#running-out-of-context) · [Uninstall](#uninstall-software-factory)
 
 <a name="how-to-install-software-factory"></a>
 <a name="how-to-update-software-factory"></a>
 
 ## Install or update Software Factory
 
-Expand your tool and copy one command. **Run it again to update.** Use a macOS or Linux terminal with `curl` and Python 3, or [install manually](docs/providers.md#manual-installation).
+Choose your tool below. You can [download the files without using a terminal](docs/providers.md#manual-installation) or copy one command into a macOS or Linux terminal with `curl` and Python 3. **Run the same command to update.**
 
 - **Global** works across projects. Run it from any folder.
-- **Project** works in one repository. Run it from the project root.
+- **Project** limits the installation to one project. Run it from that project’s main folder.
 
 Antigravity and Codex share `.agents/skills/`. Install once if you use both. The [installer](https://github.com/madz/software-factory/blob/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py) backs up local edits before updating.
 
@@ -108,7 +108,7 @@ Open a new session in your project. Try a task without publishing anything.
 Use Software Factory, local only. Let people undo an accidental invoice archive.
 ```
 
-Or use a GitHub issue number or link.
+If the task is already tracked on GitHub, replace `#42` with its issue number or link.
 
 ```text
 Use Software Factory on #42 in this repository. Stop at a draft PR.
@@ -116,12 +116,31 @@ Use Software Factory on #42 in this repository. Stop at a draft PR.
 
 <a name="choose-where-to-stop"></a>
 
-| Say | Where the assistant stops |
+A **draft** is a first version of the PR. **Merging** adds the reviewed changes to the project. You choose how far the assistant goes.
+
+| Say | What the assistant does |
 | --- | --- |
-| `local only` | Keeps all work local |
+| `local only` | Works in your project without posting to GitHub |
 | `draft only` | Opens or updates a draft PR |
 | `ready only` | Marks the PR ready for review |
 | `full run` | Merges only when authorized and all required checks and reviews pass |
+
+## How the skills work together
+
+A **skill** is a set of instructions your assistant follows for a specific job. Start with `software-factory`. It coordinates the other seven skills, even when one assistant does all the work. Select a skill name to read its instructions.
+
+| Skill | What it does for you |
+| --- | --- |
+| [software-factory](skills/software-factory/SKILL.md) | **Coordinates the work.** Tracks decisions, posts progress when allowed and saves where to resume. |
+| [factory-design](skills/factory-design/SKILL.md) | **Previews the change.** Asks what matters and makes a clickable HTML preview for you to approve. |
+| [factory-plan](skills/factory-plan/SKILL.md) | **Plans the steps.** Breaks the change into steps, puts them in order and defines how to test each one. |
+| [factory-swarm](skills/factory-swarm/SKILL.md) | **Divides the work.** Assigns tasks to available assistants and keeps them from editing the same files at once. |
+| [factory-build](skills/factory-build/SKILL.md) | **Builds and tests.** Changes the code, compares the result with the preview and records screenshots or test logs. |
+| [factory-review](skills/factory-review/SKILL.md) | **Checks the changes.** Looks for bugs, security concerns and broken features, then checks the fixes. |
+| [factory-pr](skills/factory-pr/SKILL.md) | **Prepares the PR.** Explains what changed, why it matters and how to verify it. Links the issue and test evidence. |
+| [factory-merge](skills/factory-merge/SKILL.md) | **Guards the merge.** Checks the latest code, required tests and approvals. Merges only with permission. |
+
+**Example** — For the invoice request above, you try **Undo** in the preview first. After you approve it, the assistant checks that the restored invoice still appears after a page refresh. The PR tells reviewers how to repeat that check.
 
 ## How Software Factory works
 
@@ -155,10 +174,9 @@ flowchart TD
 
 If a task is interrupted, confirm the worker stopped before retrying once. If it stalls again, pause and report. Failed checks need a fix and a retest. Merging waits for all required approvals.
 
-<a name="how-the-skills-work-together"></a>
 <a name="see-an-example"></a>
 
-[Walk through an example](docs/workflow.md) · [Meet the eight skills](docs/workflow.md#how-the-skills-work-together) · [See a sample PR](examples/pull-request.md)
+[Walk through an example](docs/workflow.md) · [See a sample PR](examples/pull-request.md)
 
 ## Running out of context?
 
