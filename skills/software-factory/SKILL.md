@@ -45,6 +45,7 @@ Criterion ID | expected behavior | task | depends on | owner | attempt | state
 Task | files and changes | environment | check | actual result | revision | evidence
 Review findings | severity | fix or rationale | retest | remaining risk
 Remote writes attempted and confirmed / PR URL and state / CI and reviews
+Last confirmed remote head / previous and intended managed PR blocks or digests
 Outstanding workers / blockers / exact next action, owner and files needed
 ```
 

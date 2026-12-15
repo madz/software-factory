@@ -23,6 +23,9 @@ After the timeout a verifier left tests/restore.test.ts untracked, attempt 1.
 It stopped. No other writers. Preserve the user's unstaged notes.md.
 Inspect src/invoices.ts and the new test. npm test passed before the new
 test. The test and latest tree have not been verified. CI is unknown.
+Compare the actual D2 preview and criteria with the decision. Pause if
+approval is missing or behavior changed. Freeze any newly active or
+unknown writer’s files until stopped. Keep attempts, maximum two.
 After the read, reconcile newer edits, run the focused test and affected
 suite, review the change and refresh proof before updating the one draft.
 Report actual draft state, evidence and any missing access.
@@ -45,6 +48,9 @@ passed on d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f before a new test.
 T3 review fixed the missing error. T4 reconcile draft, T5 report.
 Expected files are plan.md, preview.html, src/invoices.ts and the untracked
 tests/restore.test.ts. The verifier stopped after attempt 1. No live writers.
+Compare the actual D2 preview and criteria with the decision. Pause for
+missing approval or changed behavior. Freeze any active or uncertain
+writer’s files until stopped. Preserve attempt counts, maximum two.
 If the test is absent request that file. Review available code against D2
 while waiting. Do not claim a test run without a runnable project.
 The next coding session should reconcile head and draft, run the new test
