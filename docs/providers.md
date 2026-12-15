@@ -33,4 +33,6 @@ See the [handoff procedure](../skills/software-factory/references/continuation.m
 
 ## Update or remove
 
-Keep one edition per scope. For an update extract the new version separately and compare it with the installed folders. Preserve local edits, then move only the eight prior folders listed in the [role map](../README.md) to a backup outside discovery paths. Repeat the installation with the new tag. To uninstall, leave those folders outside the discovery path and refresh the session. For an uploaded skill use the host's skill manager. A pasted guide has no persistent installation.
+Use the [provider-specific update commands](../README.md#how-to-update-software-factory) to get the latest release. Keep one edition per scope.
+
+To uninstall the pack, move only the eight folders in the [role map](../README.md#how-the-skills-work-together) outside the skills directory and start a fresh session. For an uploaded skill use the host’s skill manager. A pasted guide has no persistent installation.
