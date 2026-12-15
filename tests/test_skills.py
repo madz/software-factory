@@ -48,3 +48,21 @@ class Skills(unittest.TestCase):
         for prompt in prompts:
             self.assertNotIn("/Users/", prompt)
             self.assertNotIn("{{", prompt)
+
+    def test_issue_tracking_reference_is_discoverable(self):
+        skill = self.manifest("software-factory")
+        link = "references/issue-tracking.md"
+        self.assertIn(link, re.findall(r"\]\(([^)]+)\)", skill))
+        source = Path("skills/software-factory", link)
+        self.assertTrue(source.is_file())
+        examples = re.findall(r"```markdown\n(.*?)\n```", source.read_text(), re.S)
+        self.assertEqual(len(examples), 2, "Need issue and milestone templates")
+
+    def test_handoff_carries_tracker_identity_and_pending_writes(self):
+        source = Path("skills/software-factory/references/continuation.md")
+        prompts = re.findall(r"```text\n(.*?)\n```", source.read_text(), re.S)
+        self.assertEqual(len(prompts), 2)
+        for prompt in prompts:
+            with self.subTest(prompt=prompt.splitlines()[0]):
+                self.assertIn("issue URL", prompt)
+                self.assertIn("pending update", prompt)

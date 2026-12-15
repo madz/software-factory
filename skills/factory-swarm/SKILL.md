@@ -6,7 +6,7 @@ license: MIT
 
 # Coordinate without conflicting edits
 
-Require the current approved revision, criteria, dependency plan and baseline. If any is absent, return to the coordinator. Only the coordinator integrates or writes to GitHub.
+Require the current approved revision, criteria, dependency plan and baseline. If any is absent, return to the coordinator. Only the coordinator integrates or writes to GitHub. Use the same tracking issue across all tasks. Workers return milestone results, safe evidence and blockers to the coordinator. Never open a separate issue per assignment or retry.
 
 1. Inventory actual tools, time, model access, worker allowance and isolation. Use the host's native swarm or subagents only when permitted. Pick a reasoning-capable planner for ambiguous contracts, a toolchain-capable implementer for narrow work, a verifier with the real runtime and an independent reviewer for integrated changes. Prefer the current model where selection is unavailable. Report actual choices and gaps. Never move project data to another provider on your own.
 2. Maintain one shared board in the run record. Assign only ready tasks. Parallelize independent read-only checks or disjoint changes with isolated writable copies. Give shared files, generated outputs, migrations and shared environments one active owner each. If exclusivity is uncertain, serialize. Without agents use the same board, execute one role at a time and label self-review.

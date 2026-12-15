@@ -8,7 +8,7 @@ Open [invoice.html](../examples/invoice.html) and [job.html](../examples/job.htm
 
 ## Reproduce the checks
 
-Use the four commands in the [README](../README.md). The tests build twice in a temporary folder, compare hashes, extract both archives and compare the role bodies and continuation reference against their sources. A synthetic private checkpoint checks that arbitrary files do not enter the archives.
+Use the four commands in the [README](../README.md). The tests build twice in a temporary folder, compare hashes, extract both archives and compare the role bodies and both coordinator references against their sources. A synthetic private checkpoint checks that arbitrary files do not enter the archives.
 
 ## First release observations · 15 December 2026
 
@@ -24,3 +24,8 @@ The [manual scenarios](../tests/scenarios.md) describe expected behavior for moc
 ## Review follow-up
 
 The independent review identified an existing-branch update gap, a missing record of the prior and intended PR body and incomplete instructions in the prompt for a recipient without the pack. The revised procedures cover these cases and explicitly hold approval when issue context is incomplete. Scenarios 8–11 exercise the decisions using fictional inputs. The offline checker compares revision labels. A person or agent still needs to compare the approved preview and actual behavior.
+
+
+## Issue tracking in v1.1.0
+
+[Scenarios 12–16](../tests/scenarios.md) cover creating one tracker from text, reusing an issue, recovering from uncertain writes, posting evidence and respecting scope. The automated tests check both templates, required handoff fields, the presence of the tracking procedure in all editions and reproducibility. Live issue creation and comment posting are outside these tests.

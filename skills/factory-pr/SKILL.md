@@ -1,6 +1,6 @@
 ---
 name: factory-pr
-description: Prepare or update one reviewed pull request draft with user impact, evidence and an optional issue link. Use after internal code review and again when proof changes.
+description: Prepare or update one reviewed pull request draft with user impact, evidence and the tracking issue when available. Use after internal code review and again when proof changes.
 license: MIT
 ---
 
@@ -33,7 +33,7 @@ Use the project's template and preserve required sections. Open with the outcome
 
 Include real commands or steps, test counts, the approved preview and labeled screenshots, logs or traces where useful. Distinguish demonstrations from tests. Use links reviewers can access at the tested revision. Check each link. Exclude local paths, restricted materials, credentials and personal data. A redacted excerpt plus steps can replace a file only if it proves the same thing. Keep the draft local if publication itself is unsafe. A missing mandatory artifact blocks promotion.
 
-Use an issue URL for a reference. Only use `Closes OWNER/REPO#42` if the change fully resolves the issue, closure is intended and the base is the repository default. No issue means omit the linkage.
+Link the canonical tracking issue, whether supplied or created from text. Use its URL for a reference. Only use `Closes OWNER/REPO#42` if the change fully resolves the issue, closure is intended and the base is the repository default. For local-only, opted-out or pending tracking, omit unavailable links. Never invent a number.
 
 ## Publish and reconcile
 
@@ -42,4 +42,4 @@ Use an issue URL for a reference. Only use `Closes OWNER/REPO#42` if the change 
 3. For an existing PR, compare its live head with the last confirmed remote head and the reviewed local commit. If already at the reviewed commit, skip the push. For a known advance from A to B, require the remote still at recorded A, B a reviewed descendant of A and the complete A-to-B change within scope. Publish exactly B using a normal fast-forward when authorized. Never force. Stop for divergence, unknown history or another writer. Read the actual PR head back and require B. Refresh CI, reviews and evidence for B before promoting.
 4. Preserve the existing PR state and all human text. Before a body write, privately save the PR identity, expected head, prior marker block (or confirmed absence) and intended block as exact safe text or SHA-256 digests. Include these in any handoff. Compare only your unique marked block in the latest body. If it matches the intended version, do nothing. If it matches the prior version, replace just that block or append once for confirmed absence. Preserve all surrounding edits. If history is unavailable, markers are malformed, the block differs from both, or a concurrent edit cannot be ruled out, stop and reconcile.
 5. After a timeout read the branch, PR and latest body before any retry. A confirmed new head or intended block means that operation succeeded. Never resend the cached whole body. If a human added text after a successful update, retain it. Confirm the URL, state, body and head after each write. Respect draft-only instructions. Never demote an existing ready PR silently or claim it is a draft.
-6. With authorization, complete local proof and review, mark ready and request the required reviews so ready-only checks can run. If blocked, state who must act. Record the URL, actual state, review requests and next action. Return to review after new commits.
+6. With authorization, complete local proof and review, mark ready and request the required reviews so ready-only checks can run. If blocked, state who must act. Record the URL, actual state, review requests and next action. Have the coordinator post the PR link and labeled proof to the same tracking issue when authorized. Do not repost an unchanged update. Return to review after new commits.

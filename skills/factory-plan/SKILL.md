@@ -17,4 +17,4 @@ Write the smallest plan that demonstrates the outcome end to end. Give each task
 
 For each risk, state the symptom, mitigation and safe recovery. Include compatibility or migration needs and unaffected behavior to retest. Mark blocking external inputs. Specify the integration check and the final review baseline. Identify required checks even if a tool is unavailable.
 
-Reject cycles, simultaneous writes to shared files, unspecified ownership and criteria without proof. Split or serialize overlapping work. Hand ready tasks and the rest of the dependency graph to the coordinator. Replan only affected tasks on changes. Preserve completed work with its evidence and state what must be rechecked.
+Reject cycles, simultaneous writes to shared files, unspecified ownership and criteria without proof. Split or serialize overlapping work. Hand ready tasks and the dependency graph to the coordinator with a concise plan and approved preview summary for the tracking issue. Replan only affected tasks on changes. Preserve completed work with its evidence and state what must be rechecked.

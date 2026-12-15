@@ -8,7 +8,10 @@ DIST = ROOT / "dist"
 ENTRY = "software-factory"
 ROLES = ("factory-design", "factory-plan", "factory-swarm", "factory-build",
          "factory-review", "factory-pr", "factory-merge")
-REFERENCE = "references/continuation.md"
+REFERENCES = {
+    "issue tracking procedure": "references/issue-tracking.md",
+    "continuation procedure": "references/continuation.md",
+}
 
 
 def read(path):
@@ -31,16 +34,17 @@ def archive(name, files):
 def main():
     DIST.mkdir(exist_ok=True)
     legal = {name: read(name) for name in ("LICENSE", "NOTICE.md", "SOURCES.md")}
-    continuation = read(f"skills/{ENTRY}/{REFERENCE}")
     shared = {f"{ENTRY}/{name}": text for name, text in legal.items()}
-    shared[f"{ENTRY}/{REFERENCE}"] = continuation
+    for path in REFERENCES.values():
+        shared[f"{ENTRY}/{path}"] = read(f"skills/{ENTRY}/{path}")
     pack = shared.copy()
     single = shared.copy()
     entry = read(f"skills/{ENTRY}/SKILL.md")
     pack[f"{ENTRY}/SKILL.md"] = entry
-    portable = body(entry).replace(f"[continuation procedure]({REFERENCE})",
-                                   "continuation procedure below")
-    guide = [portable, continuation]
+    portable = body(entry)
+    for label, path in REFERENCES.items():
+        portable = portable.replace(f"[{label}]({path})", f"{label} below")
+    guide = [portable, *(shared[f"{ENTRY}/{path}"] for path in REFERENCES.values())]
     index = []
     for role in ROLES:
         text = read(f"skills/{role}/SKILL.md")

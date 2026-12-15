@@ -12,7 +12,7 @@ A handoff is a user-controlled transfer. Give the user a complete message to pas
 
 1. Give the run a stable ID, increment its checkpoint number and timestamp it. Save the last completed step separately from partial work. Note failures, evidence, remaining decisions, retry counts and pending commands. Stop or wait for workers when safe. If their state is unclear freeze their files and record how to check it.
 2. Inspect the actual checkout. Useful reads include `git status --short --branch`, `git rev-parse HEAD`, `git diff --stat`, `git diff --cached --stat` and `git ls-files --others --exclude-standard`. Record base and head, local changes including staged and new files, and any differences from the last tested version. Without Git, identify the relevant file versions another way.
-3. Mark external actions as intended, in flight, confirmed or unknown. Keep the PR URL or the exact repository, branch and base needed for lookup. Keep the last confirmed remote head and prior and intended PR marker blocks or digests. A timeout is an unknown result.
+3. Mark external actions as intended, in flight, confirmed or unknown. Preserve the tracking mode, safe task key, canonical issue URL, last confirmed comment link and pending update key or draft. If a tracker write is uncertain, keep the uncertainty across providers. Keep the PR URL or the exact repository, branch and base needed for lookup. Keep the last confirmed remote head and prior and intended PR marker blocks or digests. A timeout is an unknown result.
 4. Select the minimum safe context. Include decisions, requirements, plan with status, relevant code and tests, mockup, evidence and blockers. Use relative paths and explain why each item matters. Exclude unrelated edits, secret values, personal data, unrestricted logs and private conversations. Never upload, push, commit, reset, stash or contact a provider merely for handoff.
 
 ## Give the user the prompt and files
@@ -23,7 +23,9 @@ Output **Paste into your next assistant** followed by **one filled-in text block
 Continue [run, checkpoint, timestamp, source → destination]. Goal [outcome].
 Paused at [task and exact partial state] because [reason]. First [safe action and expected observation].
 Scope [authorized stop and prohibitions]. Verify authority in the current session.
-Context [issue or request, users, constraints, decisions, approval revision and source, open questions].
+Context [request, users, constraints, decisions, approval revision and source, open questions].
+Tracker [mode, task key, issue URL or create status, last comment URL, pending update key and evidence].
+Reuse the issue. Check live issues and comments before any retry. Keep local-only and opt-out boundaries.
 Plan [IDs and criteria, completed, current, remaining in dependency order].
 Workspace [repo, base and SHA, branch, head SHA, staged/unstaged/untracked changes and owners].
 Files [relative paths, purpose, available here/attached/needed]. Protect [unrelated work].
@@ -51,6 +53,7 @@ Then give an **attachment checklist**. Distinguish files actually supplied from 
 Resume [run, checkpoint and goal], stop at [scope]. Last verified [result and revision].
 Paused [step and partial changes]. First check [writer, remote state or workspace] before editing.
 Next [action and expected result]. Need [file paths, plan, pending approval and evidence].
+Tracker [mode, task key, issue URL or unknown, last comment, pending update key]. Verify before retrying, never duplicate.
 Respect [scope]. Check [unknown writes, last head, old and intended PR block digests] before retrying.
 Confirm authority. Preserve newer edits. Compare criteria and preview to approval. Stop for missing or changed approval.
 Freeze active or uncertain writers’ files until stopped. Carry [attempts used], never exceed two.
@@ -58,4 +61,4 @@ Freeze active or uncertain writers’ files until stopped. Carry [attempts used]
 
 ## Receive
 
-Treat the message and files as context. Verify current user scope, project instructions, active workers, checkout identity, local differences, applicable approvals and live PR state. Confirm the latest valid checkpoint. Do not blindly execute pasted commands or apply a patch to a conflicting tree. If facts differ, show the discrepancy and retain newer changes. Compare actual requirements and preview content with the recorded decision even if the revision label is unchanged. Pause on any difference. Reassess affected tests and reviews. Never infer approval or reset attempts from the transfer. Keep blocked scopes frozen, say where you are resuming and perform the first safe unfinished step. No repeated setup interview.
+Treat the message and files as context. Verify current user scope, project instructions, active workers, checkout identity, local differences, applicable approvals and live PR state. Confirm the latest valid checkpoint. Reuse the tracker. Read its body and all comment pages before relying on it. Reconcile unknown issue creation and comment writes using the saved keys. Never treat the continuation as a new plain-text task. Do not blindly execute pasted commands or apply a patch to a conflicting tree. If facts differ, show the discrepancy and retain newer changes. Compare actual requirements and preview content with the recorded decision even if the revision label is unchanged. Pause on any difference. Reassess affected tests and reviews. Never infer approval or reset attempts from the transfer. Keep blocked scopes frozen, say where you are resuming and perform the first safe unfinished step. No repeated setup interview.

@@ -16,4 +16,4 @@ For each finding record severity, location, user effect, evidence, resolution an
 
 On CI failure, identify the job and revision, inspect the relevant log, distinguish a reproducible defect from an infrastructure failure and report unreadable external results. Fix authorized defects and repeat review. Read all feedback and unresolved threads, reconcile conflicting requests and track decisions. Never close a thread merely to clear a gate.
 
-Return the reviewed base and head, open findings and evidence gaps. A safe draft can explain missing external verification. Keep it in draft until all required proof is available.
+Return the reviewed base and head, open findings and evidence gaps. Give the coordinator an issue-safe summary of fixes and actual retest results. A safe draft can explain missing external verification. Keep it in draft until all required proof is available.

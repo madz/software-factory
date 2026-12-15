@@ -21,4 +21,4 @@ Criterion | revision + local changes | environment | action or command
 Expected | observed | passed / failed / unverified | evidence label and location
 ```
 
-Keep originals private. Review captures for personal details and secrets before making a shareable copy. Report changes, unresolved risks and whether the assignment has stopped writing.
+Send the coordinator a concise progress update for the tracking issue at each testable milestone, with labeled results, gaps and the next step. Keep originals private. Review captures for personal details and secrets before making a shareable copy. Report changes, unresolved risks and whether the assignment has stopped writing.
