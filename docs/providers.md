@@ -6,6 +6,14 @@ The core follows the [Agent Skills format](https://agentskills.io/specification)
 
 Follow [Install or update Software Factory](../README.md#install-or-update-software-factory) for the project folders, terminal command, ChatGPT upload and copy-and-paste options. Choose one edition per host to avoid duplicate skill names.
 
+## Manual installation
+
+For Windows or a setup without scripts, choose one download.
+
+- **Antigravity, Codex or Claude Code** — [Unzip the pack](https://github.com/madz/software-factory/releases/latest/download/software-factory-pack.zip). Back up any previous Software Factory folders outside the skills directory. Copy all eight folders directly into `.agents/skills/` or, for Claude Code, `.claude/skills/`. Create the destination if needed and leave unrelated skills in place.
+- **ChatGPT** — [Download the ZIP](https://github.com/madz/software-factory/releases/latest/download/software-factory.zip) and follow the [upload step](../README.md#chatgpt).
+- **Other assistants** — [Download the Markdown guide](https://github.com/madz/software-factory/releases/latest/download/software-factory.md) and attach or paste it.
+
 ## Invoke
 
 | Host | Example and capability notes |
@@ -31,8 +39,25 @@ Resume the attached CONTINUE.md in this workspace. Check the real state and perm
 
 See the [handoff procedure](../skills/software-factory/references/continuation.md) for same-machine edits, missing files and emergency recovery. If the previous session ended abruptly, supply its most recent checkpoint and any newer local changes. Do not send restricted data to another provider.
 
-## Update or remove
+## Backups and removal
+
+The install and update commands run a [pinned installer](https://github.com/madz/software-factory/blob/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py) that verifies the SHA-256 checksum published with the [latest release](https://github.com/madz/software-factory/releases/latest). The version of the skill pack updates independently of the installer.
+
+The installer checks all eight skill folders. It skips an identical pack and stops on a partial installation or linked skill folders. Before replacing a pack, it saves the previous eight folders under `~/.local/state/software-factory/` and prints the backup path. Other skills stay in place. Reapply local edits from the backup as needed.
 
 Copy the [command for your provider and scope](../README.md#install-or-update-software-factory) again to get the latest release. Run **Global** from any folder or **Project** from the same project root. If Antigravity uses `~/.gemini/config/skills/`, choose the command for that folder. Keep one edition per scope.
 
-Choose your [uninstall command](../README.md#uninstall-software-factory) for the same tool and scope. The command saves a backup before removing the pack. Antigravity and Codex share the same `.agents/skills/` installation. For ChatGPT and saved instructions, follow the [in-app removal steps](../README.md#remove-from-chatgpt-or-another-assistant).
+Choose your [uninstall command](../README.md#uninstall-software-factory) for the same tool and scope. The command saves a backup before removing the pack. Antigravity and Codex share the same `.agents/skills/` installation. For ChatGPT and saved instructions, follow the [in-app removal steps](#remove-from-chatgpt-or-another-assistant).
+
+### Remove from ChatGPT or another assistant
+
+The ZIP and Markdown commands only download files. A terminal command cannot remove an uploaded skill or edit instructions saved inside another app.
+
+- **ChatGPT** — Open [Plugins → Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), find Software Factory under **Installed** and use its removal option if available. Ask the owner about a managed installation. Deleting a shared skill can affect everyone in the workspace.
+- **Other assistants** — Remove the guide from the account or project instructions where you saved it. If you only pasted it into a chat, start a fresh chat. You can keep or discard your downloaded file separately.
+
+### Verify or reverse removal
+
+Open a new session. If the skill still appears, check for another project, user or managed installation. To restore your edits, copy the eight folders from the printed backup into the original skills directory after checking for newer work. To start clean, rerun the [install command](../README.md#install-or-update-software-factory).
+
+For a manual uninstall, move only the [eight Software Factory folders](workflow.md#how-the-skills-work-together) outside the selected skills directory. If the command detects an incomplete pack, a symbolic link or an unfamiliar skill, inspect the folders first and keep anything you cannot identify.

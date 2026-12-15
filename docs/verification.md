@@ -8,7 +8,16 @@ Open [invoice.html](../examples/invoice.html) and [job.html](../examples/job.htm
 
 ## Reproduce the checks
 
-Use the four commands in the [README](../README.md). The tests build twice in a temporary folder, compare hashes, extract both archives and compare the role bodies and both coordinator references against their sources. A synthetic private checkpoint checks that arbitrary files do not enter the archives.
+From a source checkout, run these commands with Python 3.11 or newer.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 tools/check.py check-run examples/snapshot.json
+python3 tools/check.py check-merge examples/snapshot.json
+python3 tools/package.py
+```
+
+The tests build twice in a temporary folder, compare hashes, extract both archives and compare the role bodies and both coordinator references against their sources. A synthetic private checkpoint checks that arbitrary files do not enter the archives.
 
 ## First release observations · 15 December 2026
 
