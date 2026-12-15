@@ -36,3 +36,15 @@ class Skills(unittest.TestCase):
         self.assertEqual({p.parent.name for p in Path("skills").glob("*/SKILL.md")}, expected)
         for name in expected:
             self.manifest(name)
+
+    def test_continuation_contract(self):
+        skill = self.manifest("software-factory")
+        reference = Path("skills/software-factory/references/continuation.md")
+        self.assertIn("references/continuation.md", re.findall(r"\]\(([^)]+)\)", skill))
+        self.assertTrue(reference.is_file(), str(reference))
+        sample = Path("examples/continuation.md").read_text()
+        prompts = re.findall(r"```text\n(.*?)\n```", sample, re.S)
+        self.assertEqual(len(prompts), 2)
+        for prompt in prompts:
+            self.assertNotIn("/Users/", prompt)
+            self.assertNotIn("{{", prompt)
