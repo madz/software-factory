@@ -4,7 +4,7 @@ The core follows the [Agent Skills format](https://agentskills.io/specification)
 
 ## Install one edition
 
-Follow [How to install Software Factory](../README.md#how-to-install-software-factory) for the project folders, terminal command, ChatGPT upload and copy-and-paste options. Choose one edition per host to avoid duplicate skill names.
+Follow [Install or update Software Factory](../README.md#install-or-update-software-factory) for the project folders, terminal command, ChatGPT upload and copy-and-paste options. Choose one edition per host to avoid duplicate skill names.
 
 ## Invoke
 
@@ -33,6 +33,6 @@ See the [handoff procedure](../skills/software-factory/references/continuation.m
 
 ## Update or remove
 
-Use the [provider-specific update commands](../README.md#how-to-update-software-factory) to get the latest release. Keep one edition per scope.
+Rerun your [install command](../README.md#install-or-update-software-factory) from the same project to get the latest release. For a global installation, keep `--global` or the Antigravity-specific `--gemini` flag. Keep one edition per scope.
 
 To uninstall the pack, move only the eight folders in the [role map](../README.md#how-the-skills-work-together) outside the skills directory and start a fresh session. For an uploaded skill use the host’s skill manager. A pasted guide has no persistent installation.

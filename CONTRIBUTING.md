@@ -6,4 +6,6 @@
 4. Explain any change in approvals, retry rules, privacy or merge behavior. Include evidence, remaining limitations and how to undo the change. Distinguish simulated results from live testing.
 5. Cite external sources, inspected revision or date, license and changes in [SOURCES.md](SOURCES.md). Preserve required notices. Use original instructions when possible. For [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) material, review redistribution requirements including change notices and applicable NOTICE files. If reuse rights are unclear, link only.
 
+When changing `tools/install.py`, commit the tested installer first. In a second commit, point all five README commands and the source link at its full commit ID. Test the commands against both an empty project and a previous installation. The skill pack comes from the latest release, so publishing new skills alone needs no installer change.
+
 Contributions are offered under the project's MIT license unless explicitly identified and reviewed otherwise. For a release, verify CI on the reviewed commit, regenerate the three editions in a clean checkout and publish only the three named files plus their checksum manifest. Verify the tag and download before recommending installation.

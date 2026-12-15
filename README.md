@@ -2,174 +2,73 @@
 
 Turn a task or a GitHub issue into a reviewed pull request. Approve the behavior in a clickable HTML preview, verify the real change, and carry unfinished work to another assistant without starting over.
 
-## How to install Software Factory
+<a name="how-to-install-software-factory"></a>
+<a name="how-to-update-software-factory"></a>
 
-Already installed? [Update to the latest release](#how-to-update-software-factory).
+## Install or update Software Factory
 
-Choose one method for your tool. You don’t need Python or an existing GitHub issue to get started.
+**Run the same command to install or update.** Pick your tool and paste one line into a macOS or Linux terminal with `curl` and Python 3. No GitHub login is needed. You can also [install manually](#manual-installation).
 
-### Antigravity, Codex or Claude Code
+For Antigravity, Codex and Claude Code, run from your **project root**. For a **global installation**, append `--global` to the same command. Use the same scope each time.
 
-1. [Download the full skill pack](https://github.com/madz/software-factory/releases/download/v1.1.0/software-factory-pack.zip) and unzip it.
-2. Open the root of the project where you want to use Software Factory. Create the folder shown below if it doesn’t exist.
-3. Copy **all eight skill folders** from the extracted pack directly into that folder. Keep any existing skills. If a name already exists, follow the [update instructions](#how-to-update-software-factory) first.
-4. Open a new session in that project and try the matching prompt.
-
-| Tool | Folder inside your project | First prompt |
-| --- | --- | --- |
-| Antigravity | `.agents/skills/` | `Use Software Factory, local only. Add an Undo action.` |
-| Codex | `.agents/skills/` | `$software-factory local only, add an Undo action.` |
-| Claude Code | `.claude/skills/` | `/software-factory local only, add an Undo action.` |
-
-**Check the folder layout.** In Codex or Antigravity, the entry file should be `.agents/skills/software-factory/SKILL.md`. In Claude Code, it should be `.claude/skills/software-factory/SKILL.md`. If you see an extra `software-factory-pack` folder in the path, move its eight folders up one level.
-
-<details>
-<summary>Copy-and-paste terminal install for macOS or Linux</summary>
-
-Run this from your project root with `unzip`, `shasum` and a signed-in [GitHub CLI](https://cli.github.com/). For Claude Code, change the destination to `dest=.claude/skills`. The command downloads v1.1.0, checks the release files against their published checksums and stops before copying if a skill name already exists.
+### Antigravity
 
 ```sh
-(
-  set -eu
-  dest=.agents/skills
-  stage=$(mktemp -d)
-  gh release download v1.1.0 --repo madz/software-factory --dir "$stage" --pattern 'software-factory*' --pattern SHA256SUMS
-  (cd "$stage" && shasum -a 256 -c SHA256SUMS)
-  unzip -q "$stage/software-factory-pack.zip" -d "$stage/pack"
-  for src in "$stage"/pack/*; do
-    name=$(basename "$src")
-    if [ -e "$dest/$name" ] || [ -L "$dest/$name" ]; then
-      echo "Already exists: $dest/$name"
-      exit 1
-    fi
-  done
-  mkdir -p "$dest"
-  cp -R "$stage/pack/." "$dest/"
-  echo "Installed in $dest. Download directory $stage"
-)
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - antigravity
 ```
 
-</details>
+### Codex
+
+```sh
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - codex
+```
+
+Antigravity and Codex share `.agents/skills/`. Run either command once per installation. If you use `~/.gemini/config/skills/`, append `--gemini` to the Antigravity command instead.
+
+### Claude Code
+
+```sh
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - claude-code
+```
+
+Claude Code uses `.claude/skills/`. After installing the pack in any of these tools, start a new session and try `Use Software Factory, local only. Add an Undo action.`
 
 ### ChatGPT
 
-1. [Download the single-skill ZIP](https://github.com/madz/software-factory/releases/download/v1.1.0/software-factory.zip). Leave it zipped.
-2. If your workspace supports Skills, open **Plugins → Skills → Add → Upload** and select `software-factory.zip`.
-3. Start a new chat and try `Use Software Factory, local only. Add an Undo action.`
+```sh
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - chatgpt
+```
 
-### Any assistant without skill installation
+The command prints the path to the new ZIP. Keep it zipped and upload it in [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) under **Plugins → Skills → Add → Upload**. Save any customizations first and keep one active copy. For a managed skill, ask its owner to update it.
 
-[Download the Markdown guide](https://github.com/madz/software-factory/releases/download/v1.1.0/software-factory.md). Attach it to the chat or paste its contents, then add your task. If the assistant can’t access your repository, provide the relevant files and ask it to identify any checks it can’t run.
-
-## How to update Software Factory
-
-Pick your tool below. Each block is self-contained. Paste it into a macOS or Linux terminal with a signed-in [GitHub CLI](https://cli.github.com/). The commands [download the latest release](https://cli.github.com/manual/gh_release_download) without a version number.
-
-**For the eight-skill pack**, run the command from your project root with `unzip` and `shasum` installed. It verifies checksums and moves the eight previous folders to a backup outside your project. Other skills stay in place. Local edits are saved in the backup and must be reapplied manually. If you use a global installation, change only the `dest=` line as shown for your tool.
-
-<details>
-<summary><strong>Antigravity and Codex</strong> · Update the eight skills in .agents/skills/</summary>
-
-Both tools share this directory. Run the block once if they use the same installation. For a global installation, use `dest="$HOME/.agents/skills"`. For an Antigravity-only installation under Gemini, use `dest="$HOME/.gemini/config/skills"`.
+### Other assistants
 
 ```sh
-(
-  set -eu
-  dest=.agents/skills
-  set -- software-factory factory-design factory-plan factory-swarm factory-build factory-review factory-pr factory-merge
-  for name do
-    if [ ! -f "$dest/$name/SKILL.md" ] || [ -L "$dest/$name" ]; then
-      echo "Expected an installed folder at $dest/$name. No changes made."
-      exit 1
-    fi
-  done
-  stage=$(mktemp -d)
-  gh release download -R madz/software-factory -p 'software-factory*' -p SHA256SUMS -D "$stage"
-  (cd "$stage" && shasum -a 256 -c SHA256SUMS)
-  unzip -q "$stage/software-factory-pack.zip" -d "$stage/pack"
-  for name do test -f "$stage/pack/$name/SKILL.md"; done
-  mkdir -p "$HOME/.local/state/software-factory"
-  backup=$(mktemp -d "$HOME/.local/state/software-factory/backup.XXXXXXXX")
-  echo "Previous skill folders: $backup"
-  for name do
-    mv "$dest/$name" "$backup/$name"
-    cp -R "$stage/pack/$name" "$dest/$name"
-  done
-  echo "Updated Software Factory in $dest"
-)
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py | python3 -I - markdown
 ```
+
+Attach the downloaded Markdown guide in a fresh chat or replace your saved instructions with its contents. Both download commands save a new copy under `~/Downloads/`.
+
+<details>
+<summary>How updates and backups work</summary>
+
+Each command runs a [pinned installer](https://github.com/madz/software-factory/blob/7f869a0b8a93914a1d51aa9f1af0cfee768e032d/tools/install.py) that verifies the SHA-256 checksum published with the [latest release](https://github.com/madz/software-factory/releases/latest). The version of the skill pack updates independently of the installer.
+
+The installer checks all eight skill folders. It skips an identical pack and stops on a partial installation or linked skill folders. Before replacing a pack, it saves the previous eight folders under `~/.local/state/software-factory/` and prints the backup path. Other skills stay in place. Reapply local edits from the backup as needed.
+
+To roll back, move the new eight folders aside and restore the eight folders from the printed path. Open a new session.
 
 </details>
 
-<details>
-<summary><strong>Claude Code</strong> · Update the eight skills in .claude/skills/</summary>
+### Manual installation
 
-For a global installation, use `dest="$HOME/.claude/skills"`.
+For Windows or a setup without scripts, choose one download.
 
-```sh
-(
-  set -eu
-  dest=.claude/skills
-  set -- software-factory factory-design factory-plan factory-swarm factory-build factory-review factory-pr factory-merge
-  for name do
-    if [ ! -f "$dest/$name/SKILL.md" ] || [ -L "$dest/$name" ]; then
-      echo "Expected an installed folder at $dest/$name. No changes made."
-      exit 1
-    fi
-  done
-  stage=$(mktemp -d)
-  gh release download -R madz/software-factory -p 'software-factory*' -p SHA256SUMS -D "$stage"
-  (cd "$stage" && shasum -a 256 -c SHA256SUMS)
-  unzip -q "$stage/software-factory-pack.zip" -d "$stage/pack"
-  for name do test -f "$stage/pack/$name/SKILL.md"; done
-  mkdir -p "$HOME/.local/state/software-factory"
-  backup=$(mktemp -d "$HOME/.local/state/software-factory/backup.XXXXXXXX")
-  echo "Previous skill folders: $backup"
-  for name do
-    mv "$dest/$name" "$backup/$name"
-    cp -R "$stage/pack/$name" "$dest/$name"
-  done
-  echo "Updated Software Factory in $dest"
-)
-```
+- **Antigravity, Codex or Claude Code** — [Unzip the pack](https://github.com/madz/software-factory/releases/latest/download/software-factory-pack.zip). Back up any previous Software Factory folders outside the skills directory. Copy all eight folders directly into `.agents/skills/` or, for Claude Code, `.claude/skills/`. Create the destination if needed and leave unrelated skills in place.
+- **ChatGPT** — [Download the ZIP](https://github.com/madz/software-factory/releases/latest/download/software-factory.zip) and follow the [upload step](#chatgpt).
+- **Other assistants** — [Download the Markdown guide](https://github.com/madz/software-factory/releases/latest/download/software-factory.md) and attach or paste it.
 
-</details>
-
-<details>
-<summary><strong>ChatGPT</strong> · Download the latest single-skill ZIP</summary>
-
-```sh
-(
-  set -eu
-  stage=$(mktemp -d)
-  gh release download -R madz/software-factory -p 'software-factory.zip' -D "$stage"
-  echo "$stage/software-factory.zip"
-)
-```
-
-The command prints the path to the [new ZIP](https://github.com/madz/software-factory/releases/latest/download/software-factory.zip). Keep it zipped. In [ChatGPT Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), save a copy of any customizations, then use **Plugins → Skills → Add → Upload** to upload the new ZIP. Keep only one active copy. For a managed workspace skill, ask its owner to update it.
-
-</details>
-
-<details>
-<summary><strong>Other assistants</strong> · Download the latest Markdown guide</summary>
-
-```sh
-(
-  set -eu
-  stage=$(mktemp -d)
-  gh release download -R madz/software-factory -p 'software-factory.md' -D "$stage"
-  echo "$stage/software-factory.md"
-)
-```
-
-Open the printed path and attach or paste the [updated guide](https://github.com/madz/software-factory/releases/latest/download/software-factory.md) in a fresh chat. If you saved the instructions in a project, replace the previous text.
-
-</details>
-
-**Verify the update.** Open a new session and try `Use Software Factory, local only. Show me how you track a plain-text task without writing to GitHub.` For a project install, check that `software-factory/references/issue-tracking.md` exists under the selected skills directory.
-
-**Windows or no CLI?** Download the [latest pack](https://github.com/madz/software-factory/releases/latest/download/software-factory-pack.zip), extract it separately, and move the eight existing folders to a backup outside the skills directory. Copy in the eight new folders. To roll back, move the new folders aside and restore the previous eight from your backup.
+See [provider setup and example prompts](docs/providers.md) for more details.
 
 ## Start in one minute
 
