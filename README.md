@@ -131,37 +131,29 @@ The assistant reads your issue and its comments or, with permission, creates one
 
 ```mermaid
 flowchart TD
-    accTitle: Software Factory from request to merge
-    accDescr: Approve the preview before building. Retry an interrupted task once or hand off to another provider. Merge only after checks, reviews and authorization.
-    Start(["Task or GitHub issue"]) --> Preview["Clarify the goal<br/>Try a clickable preview"]
-    Preview --> Approval{"You approve?"}
-    Approval -->|Revise| Preview
-    Approval -->|Yes| Plan["Plan and assign work"]
-    Plan --> Build["Build, test and review"]
-    Build -->|Verified| PR["Draft or update the PR<br/>with evidence"]
-    Build -.-> Retry["Task interrupted?<br/>Confirm worker stopped"]
-    Retry -->|Retry once| Build
-    Retry -->|Already retried| Stop(["Pause and report"])
-    PR --> Gate{"Checks and<br/>approvals?"}
-    Gate -->|Fix and retest| Build
-    Gate -->|Pending| Wait["Wait for results"] --> Gate
-    Gate -->|Passed and authorized| Merge["Merge or queue"]
-    Merge --> Done(["Confirm merge and report"])
-
-    Start -.->|At any step| Limit["Near a limit or<br/>switching providers?"]
-    Limit --> Save["Create a handoff prompt<br/>and file list"]
-    Save --> Paste["Paste into a new assistant"]
-    Paste --> Resume["Check progress and<br/>resume where you paused"]
-
+    accTitle: From request to confirmed merge
+    accDescr: Approve the preview, build, test, review and check the PR. Fix failures before merging. Pause at any step to switch providers.
+    A(["Task or issue"]) --> B["Clarify the goal<br/>Try the preview"]
+    B --> C{"You approve?"}
+    C -->|Revise| B
+    C -->|Yes| D["Plan and assign"]
+    D --> E["Build and test"]
+    E -->|Retry once| D
+    E --> F["Review the code"]
+    F -->|Verified| G["Draft PR with<br/>evidence"]
+    G --> H{"Checks and<br/>approvals?"}
+    H -->|Fix| E
+    H -->|Yes, if authorized| I["Merge or queue"]
+    I --> J(["Confirm merge"])
     classDef bookend fill:#115e59,stroke:#115e59,color:#fff
     classDef decision fill:#fff3ce,stroke:#bd7d12,color:#523400
     classDef action fill:#edf6fb,stroke:#41738a,color:#18334e
-    classDef handoff fill:#eeeaff,stroke:#7863bd,color:#34245b
-    class Start,Done bookend
-    class Approval,Gate decision
-    class Preview,Plan,Build,PR,Merge,Retry,Wait,Stop action
-    class Limit,Save,Paste,Resume handoff
+    class A,J bookend
+    class C,H decision
+    class B,D,E,F,G,I action
 ```
+
+If a task is interrupted, confirm the worker stopped before retrying once. If it stalls again, pause and report. Failed checks need a fix and a retest. Merging waits for all required approvals.
 
 <a name="how-the-skills-work-together"></a>
 <a name="see-an-example"></a>
@@ -170,11 +162,24 @@ flowchart TD
 
 ## Running out of context?
 
+You can switch providers at any step.
+
+```mermaid
+flowchart TD
+    accTitle: Switch assistants at any step
+    accDescr: Save progress, paste the handoff in another assistant, check current work and resume.
+    Pause(["Near a limit?"]) --> Save["Save the plan,<br/>progress and files"]
+    Save --> Paste["Paste the handoff<br/>in a new assistant"]
+    Paste --> Resume(["Check and resume"])
+    classDef handoff fill:#eeeaff,stroke:#7863bd,color:#34245b
+    class Pause,Save,Paste,Resume handoff
+```
+
 ```text
 Prepare a handoff to Codex with the plan, progress, files I need and the next step.
 ```
 
-Paste the handoff into your next assistant, such as Codex, Claude Code or ChatGPT. Attach only the files it needs. It checks your progress and resumes without resetting retries. [See handoff examples](examples/continuation.md).
+For example, move from Claude Code to Codex or ChatGPT. Share only the files needed. The retry count stays the same. [See handoff examples](examples/continuation.md).
 
 ## Uninstall Software Factory
 
