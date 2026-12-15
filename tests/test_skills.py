@@ -29,3 +29,10 @@ class Skills(unittest.TestCase):
             path = Path("examples", name + ".html")
             self.assertTrue(path.is_file(), str(path))
             self.assertNotRegex(path.read_text(), r'(src|href)="https?://')
+
+    def test_complete_skill_set(self):
+        expected = {"software-factory", "factory-design", "factory-plan", "factory-swarm",
+                    "factory-build", "factory-review", "factory-pr", "factory-merge"}
+        self.assertEqual({p.parent.name for p in Path("skills").glob("*/SKILL.md")}, expected)
+        for name in expected:
+            self.manifest(name)
