@@ -39,11 +39,12 @@ Before posting, refresh the issue and read new comments. If they change the requ
 
 | Milestone | Report and show |
 | --- | --- |
-| Design and plan | Approved revision, acceptance criteria, next work and safe preview or decision summary |
-| Implementation | Observable progress, remaining work and a relevant commit or sanitized example |
-| Verification and review | Actual result, environment and revision, failures, fixes and retests. Label simulations |
-| Blocker, pause or transfer | Impact, last verified result, decision or access needed and next step. Keep the private handoff out of the issue |
-| PR and conclusion | PR link, CI and review state, outstanding work, then confirmed merge commit or actual stopping point |
+| Design and plan | Approved revision, acceptance criteria, planned task count, next work and safe preview or decision summary |
+| Implementation | Observable wave progress, remaining planned tasks and a relevant commit or sanitized example |
+| End-to-end verification | Booted stack, isolated local backend/emulator, seeded state, real-flow and reload results, teardown status and sanitized proof |
+| Review and repair | Review findings, anti-gaming check, fixes, re-verification results and loop iteration state |
+| Blocker, pause or transfer | Impact, last verified result, stall or access reason, decision needed and next step. Keep the private handoff out of the issue |
+| PR and conclusion | PR link, CI and review state, completion-gate status, then confirmed merge commit or actual stopping point |
 
 ```markdown
 ### [Milestone] · [status]

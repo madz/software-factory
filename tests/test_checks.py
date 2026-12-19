@@ -20,7 +20,7 @@ class Checker(unittest.TestCase):
 
     def test_cli(self):
         self.assertTrue(Path("tools/check.py").is_file())
-        for mode in ["check-run", "check-merge"]:
+        for mode in ["check-run", "check-merge", "check-loop"]:
             result = self.invoke(Path("examples/snapshot.json").read_text(), mode)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("live", result.stdout.lower())
@@ -33,8 +33,8 @@ class Checker(unittest.TestCase):
             self.assertIn("Invalid", result.stderr)
 
     def setUpRecord(self):
-        from tools.check import check_merge, check_run
-        self.run_check, self.merge_check = check_run, check_merge
+        from tools.check import check_loop, check_merge, check_run
+        self.run_check, self.merge_check, self.loop_check = check_run, check_merge, check_loop
         return json.loads(Path("examples/snapshot.json").read_text())
 
     def test_design_changes_require_approval(self):
@@ -115,3 +115,81 @@ class Checker(unittest.TestCase):
             data = self.setUpRecord()
             del data["pr"][field]
             self.assertTrue(self.merge_check(data), field)
+
+    def test_legacy_v1_snapshot_stays_compatible_with_run_and_merge(self):
+        data = self.setUpRecord()
+        for key in ("planned_tasks", "planned_criteria", "verification", "loop"):
+            del data[key]
+        del data["assignments"][0]["depends_on"]
+        self.assertEqual(self.run_check(data), [])
+        self.assertEqual(self.merge_check(data), [])
+        errors, halts = self.loop_check(data)
+        self.assertTrue(errors)
+        self.assertEqual(halts, [])
+
+    def test_check_loop_enforces_plan_dag_and_verification(self):
+        data = self.setUpRecord()
+        self.assertEqual(self.loop_check(data), ([], []))
+        # Dropped planned task or criterion blocks loop exit.
+        dropped_task = self.setUpRecord()
+        dropped_task["planned_tasks"].append("T2")
+        errors, halts = self.loop_check(dropped_task)
+        self.assertTrue(any("T2" in e for e in errors))
+        self.assertEqual(halts, [])
+        dropped_crit = self.setUpRecord()
+        dropped_crit["planned_criteria"].append("C2")
+        errors, halts = self.loop_check(dropped_crit)
+        self.assertTrue(any("C2" in e for e in errors))
+        self.assertEqual(halts, [])
+        # Cyclic dependencies or inverted waves fail.
+        cyclic = self.setUpRecord()
+        cyclic["planned_tasks"] = ["T1", "T2"]
+        cyclic["assignments"] = [
+            {"id": "T1", "wave": 1, "depends_on": ["T2"], "owner": "A", "paths": ["src/a.ts"], "attempt": 1, "state": "done"},
+            {"id": "T2", "wave": 2, "depends_on": ["T1"], "owner": "B", "paths": ["src/b.ts"], "attempt": 1, "state": "done"},
+        ]
+        errors, _ = self.loop_check(cyclic)
+        self.assertTrue(any("cycle" in e for e in errors))
+        # Verification failures block completion.
+        for key, value in [
+            ("backend_isolated", False), ("seeded", False),
+            ("e2e_status", "failed"), ("teardown_confirmed", False),
+            ("head", "f" * 40),
+        ]:
+            with self.subTest(verification_key=key, value=value):
+                bad = self.setUpRecord()
+                bad["verification"][key] = value
+                errors, halts = self.loop_check(bad)
+                self.assertTrue(errors)
+                self.assertEqual(halts, [])
+
+    def test_check_loop_circuit_breaker_and_halt_exit_code(self):
+        for mutator in (
+            lambda d: d["loop"].update(consecutive_stalls=3),
+            lambda d: d["loop"].update(status="blocked"),
+            lambda d: d["loop"].update(status="handoff_emitted"),
+            lambda d: d["loop"].update(status="authorized_stop"),
+            lambda d: d["loop"].update(iteration=9),
+            lambda d: d["loop"].update(status="in_progress", iteration=8),
+        ):
+            data = self.setUpRecord()
+            mutator(data)
+            result = self.invoke(json.dumps(data), mode="check-loop")
+            self.assertEqual(result.returncode, 3, result.stdout)
+            self.assertIn("Halted:", result.stdout)
+        # Completing on the final allowed iteration still succeeds.
+        final_iter = self.setUpRecord()
+        final_iter["loop"].update(status="complete", iteration=8)
+        self.assertEqual(self.invoke(json.dumps(final_iter), mode="check-loop").returncode, 0)
+        # Local diff_fingerprint mismatch invalidates E2E verification.
+        stale_tree = self.setUpRecord()
+        stale_tree["diff_fingerprint"] = "sha256:new-edit"
+        stale_tree["verification"]["diff_fingerprint"] = "sha256:old-edit"
+        self.assertEqual(self.invoke(json.dumps(stale_tree), mode="check-loop").returncode, 1)
+        stale_tree["verification"]["diff_fingerprint"] = "sha256:new-edit"
+        self.assertEqual(self.invoke(json.dumps(stale_tree), mode="check-loop").returncode, 0)
+        in_progress = self.setUpRecord()
+        in_progress["loop"]["status"] = "in_progress"
+        result = self.invoke(json.dumps(in_progress), mode="check-loop")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Continue:", result.stdout)

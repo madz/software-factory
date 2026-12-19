@@ -8,16 +8,17 @@ Open [invoice.html](../examples/invoice.html) and [job.html](../examples/job.htm
 
 ## Reproduce the checks
 
-From a source checkout, run these commands with Python 3.11 or newer.
+From a source checkout, run these commands with Python 3.10 or newer.
 
 ```sh
 python3 -m unittest discover -s tests -v
 python3 tools/check.py check-run examples/snapshot.json
 python3 tools/check.py check-merge examples/snapshot.json
+python3 tools/check.py check-loop examples/snapshot.json
 python3 tools/package.py
 ```
 
-The tests build twice in a temporary folder, compare hashes, extract both archives and compare the role bodies and both coordinator references against their sources. A synthetic private checkpoint checks that arbitrary files do not enter the archives.
+The tests build twice in a temporary folder, compare hashes, extract both archives and compare the role bodies and all three coordinator references against their sources. A synthetic private checkpoint checks that arbitrary files do not enter the archives.
 
 ## First release observations · 15 December 2026
 
@@ -38,3 +39,7 @@ The independent review identified an existing-branch update gap, a missing recor
 ## Issue tracking in v1.1.0
 
 [Scenarios 12–16](../tests/scenarios.md) cover creating one tracker from text, reusing an issue, recovering from uncertain writes, posting evidence and respecting scope. The automated tests check both templates, required handoff fields, the presence of the tracking procedure in all editions and reproducibility. Live issue creation and comment posting are outside these tests.
+
+## Completion loop and E2E verification in v2.0
+
+[Scenarios 17–21](../tests/scenarios.md) cover strict completion-loop enforcement, the 3-strike stall circuit breaker, anti-test-gaming audits, booted `factory-verify` E2E verification against Firebase Emulator Suite (see [e2e-verify.md](../examples/e2e-verify.md)) and fail-closed production-endpoint aborts. Automated tests verify the 9-skill pack, backward-compatible 8→9 skill upgrades in `tools/install.py`, deterministic packaging of `factory-verify` and `references/completion-loop.md`, and `tools/check.py check-loop` exit codes (`0`, `1`, `2`, `3`).

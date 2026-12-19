@@ -1,6 +1,6 @@
 # Source ledger
 
-Reviewed 15 December 2026. Links identify the originals consulted on that date. Upstream branches can change. The skill texts, examples and tools here were written for this project. No upstream commands run during installation. The license and third-party notices travel with every edition.
+Reviewed 19 December 2026 (initial release 15 December 2026). Links identify the originals consulted on those dates. Upstream branches can change. The skill texts, examples and tools here were written for this project. No upstream commands run during installation. The license and third-party notices travel with every edition.
 
 | Source and license | What changed here |
 | --- | --- |
@@ -11,5 +11,8 @@ Reviewed 15 December 2026. Links identify the originals consulted on that date. 
 | [Google Antigravity swarm](https://antigravity.google/docs/swarm/) · [terms](https://antigravity.google/terms/) | Behavioral reference only. Adapt the shared board and verifier pattern with portable handoffs. No Google documentation or assets reproduced. |
 | Anthropic [webapp testing](https://github.com/anthropics/skills/tree/main/skills/webapp-testing) · [Apache 2.0](https://github.com/anthropics/skills/blob/main/skills/webapp-testing/LICENSE.txt) | Borrow the idea of exercising a running UI and recording visible states, extended to mobile. Concepts only. |
 | OpenAI [gh-fix-ci](https://github.com/openai/skills/tree/main/skills/.curated/gh-fix-ci) · [license](https://github.com/openai/skills/blob/main/skills/.curated/gh-fix-ci/LICENSE.txt) and [gh-address-comments](https://github.com/openai/skills/tree/main/skills/.curated/gh-address-comments) · [license](https://github.com/openai/skills/blob/main/skills/.curated/gh-address-comments/LICENSE.txt) | Apache 2.0 references only. Diagnose failed jobs and track unresolved reviews across handoffs. |
+| Anthropic [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) | Conceptual reference only. Adapted immutable JSON task/criterion ledgers, fresh-context shift reconciliation and deterministic stop-hook completion gates. |
+| StrongDM [Attractor](https://github.com/strongdm/attractor) and Software Factory patterns | Conceptual reference only. Adapted independent end-to-end verification, isolated local backend twins, holdout edge scenarios and anti-gaming review audits. |
+| OpenAI Harness Engineering and Ralph-style autonomous completion loops | Conceptual reference only. Adapted outer wave-completion iteration bounded by a stall circuit breaker so runs finish planned work without looping infinitely. |
 
 Compatibility references include the [Agent Skills specification](https://agentskills.io/specification), GitHub [issue creation](https://cli.github.com/manual/gh_issue_create), [posting progress](https://cli.github.com/manual/gh_issue_comment), [issue comments](https://docs.github.com/en/rest/issues/comments), [issue links](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue), [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) and [guarded merges](https://cli.github.com/manual/gh_pr_merge). The stricter skipped-check rule is a project choice.

@@ -26,7 +26,8 @@ Scope [authorized stop and prohibitions]. Verify authority in the current sessio
 Context [request, users, constraints, decisions, approval revision and source, open questions].
 Tracker [mode, task key, issue URL or create status, last comment URL, pending update key and evidence].
 Reuse the issue. Check live issues and comments before any retry. Keep local-only and opt-out boundaries.
-Plan [IDs and criteria, completed, current, remaining in dependency order].
+Plan [all planned task and criterion IDs, completed, current, remaining in dependency order].
+Loop [iteration, consecutive stalls of 3, E2E verification state and local backend/teardown status].
 Workspace [repo, base and SHA, branch, head SHA, staged/unstaged/untracked changes and owners].
 Files [relative paths, purpose, available here/attached/needed]. Protect [unrelated work].
 Evidence [commands, environment, actual results, revision, outstanding tests and reviews].
@@ -35,9 +36,9 @@ PR updates [last remote head, previous and intended block text or digests, if re
 Read current files and live status first. Preserve newer work. Check if an interrupted write succeeded.
 If the live PR block matches the intended one, skip the update. Preserve human edits. Reconcile differences.
 Compare actual criteria and preview with the approval, even if labels match. Pause for new approval if changed or missing.
-Freeze files of active or uncertain writers until confirmed stopped. Keep attempt counts, maximum two attempts.
-Resume the first safe unfinished step. Preserve pending decisions and stop at [boundary].
-Verify the integrated change against [criteria], review fixes, report evidence and remaining gaps.
+Freeze files of active or uncertain writers until confirmed stopped. Keep attempt counts (max 2) and stall counts (max 3).
+Resume the first safe unfinished step and keep iterating until every planned task and criterion is verified or blocked. Stop at [boundary].
+Verify the integrated change end to end with factory-verify against [criteria], review fixes, report evidence and remaining gaps.
 If missing access, request only [specific missing input] and continue independent safe work.
 ```
 
@@ -52,7 +53,8 @@ Then give an **attachment checklist**. Distinguish files actually supplied from 
 ```text
 Resume [run, checkpoint and goal], stop at [scope]. Last verified [result and revision].
 Paused [step and partial changes]. First check [writer, remote state or workspace] before editing.
-Next [action and expected result]. Need [file paths, plan, pending approval and evidence].
+Next [action and expected result]. Need [file paths, plan, remaining tasks/criteria, pending approval and evidence].
+Loop [iteration, stalls of 3, E2E status]. Never drop planned items or reset attempt/stall counts.
 Tracker [mode, task key, issue URL or unknown, last comment, pending update key]. Verify before retrying, never duplicate.
 Respect [scope]. Check [unknown writes, last head, old and intended PR block digests] before retrying.
 Confirm authority. Preserve newer edits. Compare criteria and preview to approval. Stop for missing or changed approval.
@@ -61,4 +63,4 @@ Freeze active or uncertain writers’ files until stopped. Carry [attempts used]
 
 ## Receive
 
-Treat the message and files as context. Verify current user scope, project instructions, active workers, checkout identity, local differences, applicable approvals and live PR state. Confirm the latest valid checkpoint. Reuse the tracker. Read its body and all comment pages before relying on it. Reconcile unknown issue creation and comment writes using the saved keys. Never treat the continuation as a new plain-text task. Do not blindly execute pasted commands or apply a patch to a conflicting tree. If facts differ, show the discrepancy and retain newer changes. Compare actual requirements and preview content with the recorded decision even if the revision label is unchanged. Pause on any difference. Reassess affected tests and reviews. Never infer approval or reset attempts from the transfer. Keep blocked scopes frozen, say where you are resuming and perform the first safe unfinished step. No repeated setup interview.
+Treat the message and files as context. Verify current user scope, project instructions, active workers, checkout identity, local differences, applicable approvals and live PR state. Confirm the latest valid checkpoint. Reuse the tracker. Read its body and all comment pages before relying on it. Reconcile unknown issue creation and comment writes using the saved keys. Never treat the continuation as a new plain-text task. Do not blindly execute pasted commands or apply a patch to a conflicting tree. If facts differ, show the discrepancy and retain newer changes. Compare actual requirements and preview content with the recorded decision even if the revision label is unchanged. Pause on any difference. Reassess affected tests and reviews. Never infer approval or reset attempts or stall counts from the transfer. Keep blocked scopes frozen, say where you are resuming and perform the first safe unfinished step until every planned item is verified or explicitly blocked. No repeated setup interview.

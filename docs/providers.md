@@ -10,7 +10,7 @@ Follow [Install or update Software Factory](../README.md#install-or-update-softw
 
 For Windows or a setup without scripts, choose one download.
 
-- **Antigravity, Codex or Claude Code** — [Unzip the pack](https://github.com/madz/software-factory/releases/latest/download/software-factory-pack.zip). Back up any previous Software Factory folders outside the skills directory. Copy all eight folders directly into `.agents/skills/` or, for Claude Code, `.claude/skills/`. Create the destination if needed and leave unrelated skills in place.
+- **Antigravity, Codex or Claude Code** — [Unzip the pack](https://github.com/madz/software-factory/releases/latest/download/software-factory-pack.zip). Back up any previous Software Factory folders outside the skills directory. Copy all nine folders directly into `.agents/skills/` or, for Claude Code, `.claude/skills/`. Create the destination if needed and leave unrelated skills in place.
 - **ChatGPT** — [Download the ZIP](https://github.com/madz/software-factory/releases/latest/download/software-factory.zip) and follow the [upload step](../README.md#chatgpt).
 - **Other assistants** — [Download the Markdown guide](https://github.com/madz/software-factory/releases/latest/download/software-factory.md) and attach or paste it.
 
@@ -23,6 +23,11 @@ For Windows or a setup without scripts, choose one download.
 | [Codex](https://developers.openai.com/codex/skills/) | `$software-factory on #42, draft only`. Use permitted [subagents](https://developers.openai.com/codex/subagents/) or one assistant. |
 | [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) | Where enabled, choose Plugins → Skills → Add → Upload and use `software-factory.zip`. If unavailable, attach or paste `software-factory.md` followed by a request. Confirm repository and browser access before claiming a result. |
 | Other tools | Load the pasted guide or the single folder. Map the roles to the host's tool and model controls. State limitations before using sequential execution. |
+
+## Optional stop-hook & target-repo contracts
+
+- **Completion gate stop hook**: If your host supports turn-end hooks (such as Claude Code `Stop` hooks or a shell loop wrapper), run `python3 tools/check.py check-loop .factory/run.json`. Treat exit `0` as done, exit `1` as continue with the reported missing items, and exit `3` as an explicit stall/blocker halt. See [optional checks](checks.md#wiring-check-loop-as-a-deterministic-stop-hook).
+- **Target-repo verification contract (`factory.json`)**: Target repositories may optionally commit a small `factory.json` declaring local backend/emulator start commands, readiness URLs, production-guard env vars, app boot command, reset/seed scripts and teardown command so `factory-verify` runs deterministically without guesswork. When absent, `factory-verify` discovers commands from standard project files (`firebase.json`, `package.json`, `docker-compose.yml`, etc.).
 
 ## Handoff and recovery
 
@@ -43,7 +48,7 @@ See the [handoff procedure](../skills/software-factory/references/continuation.m
 
 The install and update commands run a [pinned installer](https://github.com/madz/software-factory/blob/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py) that verifies the SHA-256 checksum published with the [latest release](https://github.com/madz/software-factory/releases/latest). The version of the skill pack updates independently of the installer.
 
-The installer checks all eight skill folders. It skips an identical pack and stops on a partial installation or linked skill folders. Before replacing a pack, it saves the previous eight folders under `~/.local/state/software-factory/` and prints the backup path. Other skills stay in place. Reapply local edits from the backup as needed.
+The installer checks all nine skill folders (and recognizes legacy eight-skill v1 installations so upgrades back up your existing eight folders and install all nine). It skips an identical pack and stops on a partial installation or linked skill folders. Before replacing a pack, it saves the previous folders under `~/.local/state/software-factory/` and prints the backup path. Other skills stay in place. Reapply local edits from the backup as needed.
 
 Copy the [command for your provider and scope](../README.md#install-or-update-software-factory) again to get the latest release. Run **Global** from any folder or **Project** from the same project root. If Antigravity uses `~/.gemini/config/skills/`, choose the command for that folder. Keep one edition per scope.
 
@@ -58,6 +63,6 @@ The ZIP and Markdown commands only download files. A terminal command cannot rem
 
 ### Verify or reverse removal
 
-Open a new session. If the skill still appears, check for another project, user or managed installation. To restore your edits, copy the eight folders from the printed backup into the original skills directory after checking for newer work. To start clean, rerun the [install command](../README.md#install-or-update-software-factory).
+Open a new session. If the skill still appears, check for another project, user or managed installation. To restore your edits, copy the folders from the printed backup into the original skills directory after checking for newer work. To start clean, rerun the [install command](../README.md#install-or-update-software-factory).
 
-For a manual uninstall, move only the [eight Software Factory folders](workflow.md#how-the-skills-work-together) outside the selected skills directory. If the command detects an incomplete pack, a symbolic link or an unfamiliar skill, inspect the folders first and keep anything you cannot identify.
+For a manual uninstall, move only the [nine Software Factory folders](workflow.md#how-the-skills-work-together) outside the selected skills directory. If the command detects an incomplete pack, a symbolic link or an unfamiliar skill, inspect the folders first and keep anything you cannot identify.

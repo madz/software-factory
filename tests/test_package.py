@@ -44,7 +44,7 @@ class Packaging(unittest.TestCase):
         self.assertNotIn("](references/", guide)
         mandatory = ["LICENSE", "NOTICE.md", "SOURCES.md"]
         names = {p.parent.name for p in Path("skills").glob("*/SKILL.md")}
-        for filename, count in [("software-factory-pack.zip", 8), ("software-factory.zip", 1)]:
+        for filename, count in [("software-factory-pack.zip", 9), ("software-factory.zip", 1)]:
             folder = self.root / filename[:-4]
             with zipfile.ZipFile(self.root / "dist" / filename) as z:
                 self.assertIsNone(z.testzip())
@@ -52,17 +52,18 @@ class Packaging(unittest.TestCase):
                 z.extractall(folder)
             self.assertEqual(len(list(folder.rglob("SKILL.md"))), count)
             skill = folder / "software-factory"
-            for f in mandatory + ["references/continuation.md", "references/issue-tracking.md"]:
+            for f in mandatory + ["references/continuation.md", "references/issue-tracking.md",
+                                  "references/completion-loop.md"]:
                 source = Path(f) if f in mandatory else Path("skills/software-factory") / f
-                self.assertEqual((skill / f).read_text(), source.read_text())
-                self.assertIn(source.read_text().strip(), guide)
+                self.assertEqual((skill / f).read_text(encoding="utf-8"), source.read_text(encoding="utf-8"))
+                self.assertIn(source.read_text(encoding="utf-8").strip(), guide)
             for name in names - {"software-factory"}:
-                body = Path("skills", name, "SKILL.md").read_text().split("---\n", 2)[2].strip()
-                target = (folder / name / "SKILL.md" if count == 8
+                body = Path("skills", name, "SKILL.md").read_text(encoding="utf-8").split("---\n", 2)[2].strip()
+                target = (folder / name / "SKILL.md" if count == 9
                           else skill / "references" / (name + ".md"))
-                self.assertIn(body, target.read_text())
+                self.assertIn(body, target.read_text(encoding="utf-8"))
                 self.assertIn(body, guide)
-            for link in re.findall(r"\]\(([^)]+)\)", (skill / "SKILL.md").read_text()):
+            for link in re.findall(r"\]\(([^)]+)\)", (skill / "SKILL.md").read_text(encoding="utf-8")):
                 self.assertTrue((skill / link).is_file(), link)
 
     def test_document_links(self):

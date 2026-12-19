@@ -7,9 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 ENTRY = "software-factory"
 ROLES = ("factory-design", "factory-plan", "factory-swarm", "factory-build",
-         "factory-review", "factory-pr", "factory-merge")
+         "factory-verify", "factory-review", "factory-pr", "factory-merge")
 REFERENCES = {
     "issue tracking procedure": "references/issue-tracking.md",
+    "completion loop procedure": "references/completion-loop.md",
     "continuation procedure": "references/continuation.md",
 }
 

@@ -16,8 +16,8 @@ confirmed update T3-review. The T4 draft link update is pending until
 the PR is verified. Read all issue comments before posting it once.
 Verify current scope. No promotion or merge. See plan.md decision 3 for D2
 approval and preview.html for the agreed states. The owner expects no data loss.
-T1 archive and T2 undo passed on the recorded head. T3 review resolved a
-missing error message. T4 draft needs reconciliation. T5 report remains.
+T1 archive and T2 undo passed unit checks on the recorded head; planned tasks T1-T2 are done, E2E verification (`factory-verify`) is pending on the new test tree, T3 review resolved a missing error message, T4 draft needs reconciliation and T5 report remains.
+Loop iteration 2, consecutive stalls 0 of 3. Never drop planned items or reset attempt/stall counts.
 
 Shared checkout example/billing, branch undo-invoice. Base main at
 b36088f935963ced4309761f5fdb6484e23db4d6. Reviewed head
@@ -49,8 +49,7 @@ Goal from #42 is Undo until dismissal, with Retry after a failed restore.
 Tracker https://github.com/example/billing/issues/42. Last confirmed
 update T3-review, pending T4 draft link. Keep it unsent in this chat.
 An authorized coordinator should check for it before posting once.
-D2 approval is recorded in plan.md decision 3. T1 archive and T2 undo
-passed on d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f before a new test.
+D2 approval is recorded in plan.md decision 3. Planned tasks T1-T2 passed unit checks on d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f before a new test; E2E verification (`factory-verify`) is pending on the updated tree. Loop iteration 2, consecutive stalls 0 of 3.
 T3 review fixed the missing error. T4 reconcile draft, T5 report.
 Expected files are plan.md, preview.html, src/invoices.ts and the untracked
 tests/restore.test.ts. The verifier stopped after attempt 1. No live writers.
