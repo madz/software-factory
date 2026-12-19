@@ -55,7 +55,7 @@ Private notes, sensitive screenshots, credentials and the full handoff stay out 
 
 ## 2. Try the proposed behavior before anyone builds it
 
-The assistant makes a self-contained HTML preview with fictional data. Download [invoice.html](../examples/invoice.html) and open it in a browser. Try these actions.
+The assistant inspects the project's real theme, layout, navigation chrome and component styles (or CLI/API formats), then makes a self-contained HTML preview that looks and behaves as close as possible to the actual product using fictional data. Download [invoice.html](../examples/invoice.html) and open it in a browser. Try these actions.
 
 1. Select **Archive**, then **Undo**. The same invoice should return.
 2. Archive it again and dismiss the message. The invoice should stay archived.

@@ -132,7 +132,7 @@ A **skill** is a set of instructions your assistant follows for a specific job. 
 | Skill | What it does for you |
 | --- | --- |
 | [software-factory](skills/software-factory/SKILL.md) | **Coordinates the work.** Locks the plan, enforces the completion loop, posts progress when allowed and saves where to resume. |
-| [factory-design](skills/factory-design/SKILL.md) | **Previews the change.** Asks what matters, freezes acceptance criteria and makes a clickable HTML preview for you to approve. |
+| [factory-design](skills/factory-design/SKILL.md) | **Previews the change.** Inspects your app's real look and layout, freezes criteria and makes a product-matched clickable HTML preview for you to approve. |
 | [factory-plan](skills/factory-plan/SKILL.md) | **Plans in plain English + steps.** Opens with a plain-English summary, then breaks the change into dependency-ordered slices, seed needs and testable proof. |
 | [factory-swarm](skills/factory-swarm/SKILL.md) | **Divides the work.** Cycles ready waves across assistants with isolated workspaces and exclusive file ownership. |
 | [factory-build](skills/factory-build/SKILL.md) | **Builds and unit-tests.** Implements each task with regression, static and build checks without weakening tests. |

@@ -83,6 +83,12 @@ class Skills(unittest.TestCase):
         plan = self.manifest("factory-plan").lower()
         self.assertIn("plain-english summary", plan)
 
+    def test_design_skill_requires_product_matched_mockup(self):
+        design = self.manifest("factory-design").lower()
+        for keyword in ("theme tokens", "navigation", "wireframe", "self-contained", "fictitious"):
+            with self.subTest(keyword=keyword):
+                self.assertIn(keyword, design)
+
     def test_handoff_carries_tracker_identity_and_pending_writes(self):
         source = Path("skills/software-factory/references/continuation.md")
         prompts = re.findall(r"```text\n(.*?)\n```", source.read_text(encoding="utf8"), re.S)
