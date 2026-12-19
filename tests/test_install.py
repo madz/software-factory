@@ -43,7 +43,7 @@ class Installer(unittest.TestCase):
 
     def test_install_repeat_update(self):
         install.main(["codex"])
-        self.assertEqual(len(list(self.dest.glob("*/SKILL.md"))), 8)
+        self.assertEqual(len(list(self.dest.glob("*/SKILL.md"))), 9)
         unrelated = self.dest / "mine"
         unrelated.mkdir()
         install.main(["antigravity"])
@@ -129,7 +129,7 @@ class Installer(unittest.TestCase):
         with patch.object(Path, "rename", interrupted), self.assertRaises(OSError):
             install.main(["codex"])
         self.assertEqual(custom.read_text(), "save me")
-        self.assertEqual(len(list(self.dest.glob("*/SKILL.md"))), 8)
+        self.assertEqual(len(list(self.dest.glob("*/SKILL.md"))), 9)
 
     def test_uninstall_only_target_scope_with_recoverable_backup(self):
         for args in (["codex"], ["codex", "--global"], ["claude-code"],
@@ -153,7 +153,7 @@ class Installer(unittest.TestCase):
         self.assertEqual(install.contents(backup), before)
         self.assertFalse((backup / "factory-other").exists())
         for folder in other_skills:
-            self.assertEqual(len(list(folder.glob("*/SKILL.md"))), 8)
+            self.assertEqual(len(list(folder.glob("*/SKILL.md"))), 9)
 
     def test_uninstall_all_destinations(self):
         for args, path in [
@@ -168,7 +168,7 @@ class Installer(unittest.TestCase):
             with self.subTest(args=args):
                 dest = path / "skills"
                 install.main(args)
-                self.assertEqual(len(list(dest.glob("*/SKILL.md"))), 8)
+                self.assertEqual(len(list(dest.glob("*/SKILL.md"))), 9)
                 install.main([*args, "--uninstall"])
                 self.assertFalse(any((dest / name).exists() for name in install.PACK))
 
@@ -190,7 +190,26 @@ class Installer(unittest.TestCase):
             install.main(["codex", "--uninstall"])
         self.assertTrue(link.is_symlink())
         self.assertFalse(self.backups.exists())
+        self.assertEqual(len(list(self.dest.glob("*/SKILL.md"))), 9)
+
+    def test_upgrade_from_v1_eight_skill_pack(self):
+        legacy_pack = install.PREVIOUS_PACKS[0]
+        install.main(["codex"])
+        shutil.rmtree(self.dest / "factory-verify")
+        custom = self.dest / "factory-plan/custom.md"
+        custom.write_text("legacy edit")
         self.assertEqual(len(list(self.dest.glob("*/SKILL.md"))), 8)
+        install.main(["codex"])
+        self.assertEqual(len(list(self.dest.glob("*/SKILL.md"))), 9)
+        self.assertTrue((self.dest / "factory-verify/SKILL.md").is_file())
+        backup, = self.backups.iterdir()
+        self.assertEqual({p.name for p in backup.iterdir()}, set(legacy_pack))
+        self.assertEqual((backup / "factory-plan/custom.md").read_text(), "legacy edit")
+        # A genuinely broken 7-skill install is still rejected.
+        shutil.rmtree(self.dest / "factory-verify")
+        shutil.rmtree(self.dest / "factory-plan")
+        with self.assertRaises(ValueError):
+            install.main(["codex"])
 
     def test_project_uninstall_from_home_cannot_remove_global_pack(self):
         install.main(["codex", "--global"])

@@ -10,7 +10,12 @@ import zipfile
 
 BASE = "https://github.com/madz/software-factory/releases/latest/download/"
 PACK = ("software-factory", "factory-design", "factory-plan", "factory-swarm",
-        "factory-build", "factory-review", "factory-pr", "factory-merge")
+        "factory-build", "factory-verify", "factory-review", "factory-pr", "factory-merge")
+PREVIOUS_PACKS = (
+    ("software-factory", "factory-design", "factory-plan", "factory-swarm",
+     "factory-build", "factory-review", "factory-pr", "factory-merge"),
+)
+ALL_PACK_NAMES = tuple(dict.fromkeys((*PACK, *(n for p in PREVIOUS_PACKS for n in p))))
 DOWNLOADS = {"chatgpt": "software-factory.zip", "markdown": "software-factory.md"}
 
 
@@ -41,8 +46,8 @@ def unpack(data, stage):
     check_names(stage)
 
 
-def check_names(root):
-    for name in PACK:
+def check_names(root, pack=PACK):
+    for name in pack:
         skill = root / name / "SKILL.md"
         lines = skill.read_bytes().splitlines() if skill.is_file() else []
         header = lines[1:lines.index(b"---", 1)] if b"---" in lines[1:] else []
@@ -50,9 +55,9 @@ def check_names(root):
             raise ValueError(f"Missing or unrecognized skill: {skill}")
 
 
-def contents(root):
+def contents(root, pack=PACK):
     files = {}
-    for name in PACK:
+    for name in pack:
         folder = root / name
         for item in folder.rglob("*"):
             if item.is_symlink() or not (item.is_dir() or item.is_file()):
@@ -62,25 +67,45 @@ def contents(root):
     return files
 
 
-def apply_changes(dest, stage, *, existing, uninstall):
+def detect_installed_pack(dest):
+    if any((dest / name).is_symlink() for name in ALL_PACK_NAMES):
+        raise ValueError("A skill folder is a symbolic link. Check the installation manually.")
+    present = {name for name in ALL_PACK_NAMES if (dest / name).exists()}
+    if not present:
+        return None
+    installed = None
+    for candidate in (PACK, *PREVIOUS_PACKS):
+        if present == set(candidate):
+            installed = candidate
+            break
+    license_file = dest / "software-factory/LICENSE"
+    if (installed is None
+            or not all((dest / name / "SKILL.md").is_file() for name in installed)
+            or license_file.is_symlink() or not license_file.is_file()
+            or b"madz and Software Factory contributors" not in license_file.read_bytes()):
+        raise ValueError("Incomplete or unfamiliar installation. Check the nine skill folders first.")
+    return installed
+
+
+def apply_changes(dest, stage, *, existing_pack, uninstall):
     # Save local edits before touching the live folders. Rename on the same
     # filesystem so a failed swap can restore the originals without copying.
     old = stage / "previous"
     old.mkdir()
-    if existing:
+    if existing_pack:
         root = Path.home() / ".local/state/software-factory"
         root.mkdir(parents=True, exist_ok=True)
         backup = Path(tempfile.mkdtemp(prefix="backup.", dir=root))
-        for name in PACK:
+        for name in existing_pack:
             shutil.copytree(dest / name, backup / name, symlinks=True)
         print(f"Previous skills saved in {backup}", flush=True)
     moved, installed = [], []
     try:
-        if existing:
-            for name in PACK:
+        if existing_pack:
+            for name in existing_pack:
                 (dest / name).rename(old / name)
                 moved.append(name)
-            if contents(old) != contents(backup):
+            if contents(old, existing_pack) != contents(backup, existing_pack):
                 raise ValueError("Skills changed during backup. Check the installation and retry.")
         if uninstall:
             return
@@ -100,36 +125,28 @@ def manage_pack(dest, *, uninstall):
         raise ValueError(f"Refusing a linked skill directory: {dest}")
     if not uninstall:
         data = download("software-factory-pack.zip")
-    folders = [dest / name for name in PACK]
-    if any(p.is_symlink() for p in folders):
-        raise ValueError("A skill folder is a symbolic link. Check the installation manually.")
-    existing = any(p.exists() for p in folders)
-    if uninstall and not existing:
+    existing_pack = detect_installed_pack(dest)
+    if uninstall and not existing_pack:
         print(f"Software Factory is not installed in {dest}. No changes made.")
         return
-    license_file = dest / "software-factory/LICENSE"
-    if existing and (not all((p / "SKILL.md").is_file() for p in folders)
-                     or license_file.is_symlink() or not license_file.is_file()
-                     or b"madz and Software Factory contributors" not in license_file.read_bytes()):
-        raise ValueError("Incomplete or unfamiliar installation. Check the eight skill folders first.")
-    current = contents(dest) if existing else {}
+    current = contents(dest, existing_pack) if existing_pack else {}
     if uninstall:
-        check_names(dest)
+        check_names(dest, existing_pack)
     else:
         dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".factory-") as tmp:
         stage = Path(tmp)
         if not uninstall:
             unpack(data, stage)
-            if existing and current == contents(stage):
+            if existing_pack == PACK and current == contents(stage):
                 print(f"Already up to date in {dest}")
                 return
             dest.mkdir(exist_ok=True)
-        apply_changes(dest, stage, existing=existing, uninstall=uninstall)
+        apply_changes(dest, stage, existing_pack=existing_pack, uninstall=uninstall)
     if uninstall:
-        print(f"Uninstalled eight skills from {dest}. Open a new session.")
+        print(f"Uninstalled {len(existing_pack)} skills from {dest}. Open a new session.")
     else:
-        print(f"{'Updated' if existing else 'Installed'} eight skills in {dest}. Open a new session.")
+        print(f"{'Updated' if existing_pack else 'Installed'} {len(PACK)} skills in {dest}. Open a new session.")
 
 
 def main(argv=None):

@@ -22,7 +22,7 @@ class Skills(unittest.TestCase):
                 self.manifest(name)
 
     def test_execution_modules_and_examples(self):
-        for name in ("factory-swarm", "factory-build", "factory-review"):
+        for name in ("factory-swarm", "factory-build", "factory-verify", "factory-review"):
             with self.subTest(name=name):
                 self.manifest(name)
         for name in ("invoice", "job"):
@@ -32,7 +32,7 @@ class Skills(unittest.TestCase):
 
     def test_complete_skill_set(self):
         expected = {"software-factory", "factory-design", "factory-plan", "factory-swarm",
-                    "factory-build", "factory-review", "factory-pr", "factory-merge"}
+                    "factory-build", "factory-verify", "factory-review", "factory-pr", "factory-merge"}
         self.assertEqual({p.parent.name for p in Path("skills").glob("*/SKILL.md")}, expected)
         for name in expected:
             self.manifest(name)
@@ -58,11 +58,29 @@ class Skills(unittest.TestCase):
         examples = re.findall(r"```markdown\n(.*?)\n```", source.read_text(), re.S)
         self.assertEqual(len(examples), 2, "Need issue and milestone templates")
 
+    def test_completion_loop_reference_is_discoverable(self):
+        skill = self.manifest("software-factory")
+        link = "references/completion-loop.md"
+        self.assertIn(link, re.findall(r"\]\(([^)]+)\)", skill))
+        source = Path("skills/software-factory", link)
+        self.assertTrue(source.is_file())
+        text = source.read_text(encoding="utf8")
+        self.assertIn("check-loop", text)
+        self.assertIn("circuit breaker", text.lower())
+
+    def test_verify_skill_covers_isolation_seeding_and_teardown(self):
+        body = self.manifest("factory-verify").lower()
+        for keyword in ("emulator", "seed", "reload", "teardown", "abort"):
+            with self.subTest(keyword=keyword):
+                self.assertIn(keyword, body)
+
     def test_handoff_carries_tracker_identity_and_pending_writes(self):
         source = Path("skills/software-factory/references/continuation.md")
-        prompts = re.findall(r"```text\n(.*?)\n```", source.read_text(), re.S)
+        prompts = re.findall(r"```text\n(.*?)\n```", source.read_text(encoding="utf8"), re.S)
         self.assertEqual(len(prompts), 2)
         for prompt in prompts:
             with self.subTest(prompt=prompt.splitlines()[0]):
                 self.assertIn("issue URL", prompt)
                 self.assertIn("pending update", prompt)
+                self.assertIn("Loop", prompt)
+                self.assertIn("remaining", prompt)

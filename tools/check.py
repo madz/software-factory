@@ -42,8 +42,9 @@ def names(values, location, errors):
 
 
 def check_assignments(rows, errors):
-    tasks = set()
+    tasks = {}
     writers = {}
+    deps = {}
     if not rows:
         errors.append("no assignments")
     for i, row in enumerate(rows):
@@ -52,14 +53,19 @@ def check_assignments(rows, errors):
         task = row.get("id")
         if task in tasks:
             errors.append(f"{tag} duplicate ID")
-        tasks.add(task)
-        if row.get("state") != "done" or row.get("attempt") not in (1, 2):
-            errors.append(f"{tag} incomplete or retry limit exceeded")
-        paths = row.get("paths", [])
         wave = row.get("wave", 0)
+        tasks[task] = (wave, row.get("state"))
+        if row.get("state") != "done" or row.get("attempt") not in (1, 2):
+            errors.append(f"{tag} ({task}) incomplete or retry limit exceeded")
+        paths = row.get("paths", [])
         if wave < 1 or not paths:
             errors.append(f"{tag} needs a positive wave and owned paths")
         names(paths, tag, errors)
+        if "depends_on" in row:
+            if type(row["depends_on"]) is not list:
+                raise ValueError(f"{tag}.depends_on must be list")
+            names(row["depends_on"], f"{tag}.depends_on", errors)
+            deps[task] = row["depends_on"]
         active = writers.setdefault(wave, {})
         for path in paths:
             parts = tuple(path.casefold().split("/"))
@@ -71,11 +77,119 @@ def check_assignments(rows, errors):
                 if parts[:length] == prior[:length] and owner != task:
                     errors.append(f"{tag} overlapping assignment in wave {wave}")
             active[parts] = task
+    check_dag(tasks, deps, errors)
     return tasks
 
 
-def check_run(data: dict) -> list[str]:
-    errors = []
+def check_dag(tasks, deps, errors):
+    for task, prereqs in deps.items():
+        task_wave = tasks[task][0]
+        for dep in prereqs:
+            if dep == task or dep not in tasks:
+                errors.append(f"task {task!r} has invalid dependency {dep!r}")
+            elif tasks[dep][0] >= task_wave:
+                errors.append(f"task {task!r} wave {task_wave} must follow dependency {dep!r} wave {tasks[dep][0]}")
+    color = {}
+    for node in deps:
+        if color.get(node, 0) != 0:
+            continue
+        stack = [(node, 0)]
+        while stack:
+            current, index = stack[-1]
+            if index == 0:
+                color[current] = 1
+            neighbors = [d for d in deps.get(current, []) if d in tasks]
+            if index < len(neighbors):
+                stack[-1] = (current, index + 1)
+                nxt = neighbors[index]
+                if color.get(nxt, 0) == 1:
+                    errors.append(f"dependency cycle involving {nxt!r}")
+                    break
+                if color.get(nxt, 0) == 0:
+                    stack.append((nxt, 0))
+            else:
+                color[current] = 2
+                stack.pop()
+
+
+def check_planned(data, tasks, passed_criteria, errors, *, required):
+    for field_name, label, observed in (
+        ("planned_tasks", "planned task", {t for t, (_, st) in tasks.items() if st == "done"}),
+        ("planned_criteria", "planned criterion", passed_criteria),
+    ):
+        if field_name not in data:
+            if required:
+                errors.append(f"run.{field_name} missing")
+            continue
+        items = data[field_name]
+        if type(items) is not list:
+            raise ValueError(f"run.{field_name} must be list")
+        if not items:
+            errors.append(f"run.{field_name} empty")
+            continue
+        names(items, f"run.{field_name}", errors)
+        for item in items:
+            if item not in observed:
+                errors.append(f"{label} {item!r} missing or unverified")
+
+
+def check_verification(data, errors, *, required):
+    if "verification" not in data:
+        if required:
+            errors.append("run.verification missing")
+        return
+    v = data["verification"]
+    fields(v, "verification", errors, stack=str, head=str, backend_isolated=bool,
+           seeded=bool, e2e_status=str, teardown_confirmed=bool, evidence=str)
+    if v.get("head") != data.get("head"):
+        errors.append("verification covers a different revision")
+    if "diff_fingerprint" in data:
+        fp = data["diff_fingerprint"]
+        if type(fp) is not str or not fp.strip():
+            raise ValueError("run.diff_fingerprint must be a non-empty string")
+        if v.get("diff_fingerprint") != fp:
+            errors.append("verification.diff_fingerprint differs from local working tree")
+    if v.get("backend_isolated") is not True:
+        errors.append("verification.backend_isolated must be true")
+    if v.get("seeded") is not True:
+        errors.append("verification.seeded must be true")
+    if v.get("e2e_status") != "passed":
+        errors.append(f"verification.e2e_status is {v.get('e2e_status')!r}, expected 'passed'")
+    if v.get("teardown_confirmed") is not True:
+        errors.append("verification.teardown_confirmed must be true")
+
+
+def check_loop_state(data, errors, halts, *, required):
+    if "loop" not in data:
+        if required:
+            errors.append("run.loop missing")
+        return
+    loop = data["loop"]
+    fields(loop, "loop", errors, iteration=int, max_iterations=int,
+           consecutive_stalls=int, max_stalls=int, status=str)
+    status = loop.get("status")
+    valid_statuses = ("in_progress", "complete", "blocked", "handoff_emitted", "authorized_stop")
+    if status not in valid_statuses:
+        errors.append(f"loop.status must be one of {', '.join(valid_statuses)}")
+    iteration = loop.get("iteration", 0)
+    max_iterations = loop.get("max_iterations", 0)
+    stalls = loop.get("consecutive_stalls", -1)
+    max_stalls = loop.get("max_stalls", 0)
+    if iteration < 1 or max_iterations < 1 or stalls < 0 or max_stalls < 1:
+        errors.append("loop counters must be valid non-negative bounds")
+        return
+    if status in ("blocked", "handoff_emitted", "authorized_stop"):
+        halts.append(f"loop halted: status is {status}")
+    if stalls >= max_stalls:
+        halts.append(f"loop halted: stall circuit breaker tripped ({stalls}/{max_stalls})")
+    if iteration > max_iterations or (status != "complete" and iteration >= max_iterations):
+        halts.append(f"loop halted: iteration cap reached ({iteration}/{max_iterations})")
+    if status == "in_progress":
+        errors.append("loop.status is still in_progress")
+
+
+def _check_run_core(data: dict, *, strict_loop: bool) -> tuple[list[str], list[str]]:
+    errors, halts = [], []
     fields(data, "run", errors, scope=str, head=str, base=str, design=dict,
            approval=dict, assignments=list, criteria=list)
     if data.get("scope") not in ("local", "draft", "ready", "full"):
@@ -91,17 +205,33 @@ def check_run(data: dict) -> list[str]:
         errors.append("design approval missing or stale")
     tasks = check_assignments(data.get("assignments", []), errors)
     seen = set()
+    passed_criteria = set()
     for i, row in enumerate(data.get("criteria", [])):
         tag = f"criteria[{i}]"
         fields(row, tag, errors, id=str, task=str, result=str, head=str, evidence=str)
-        if row.get("id") in seen or row.get("task") not in tasks:
+        cid = row.get("id")
+        if cid in seen or row.get("task") not in tasks:
             errors.append(f"{tag} duplicate ID or unknown task")
-        seen.add(row.get("id"))
+        seen.add(cid)
         if row.get("result") != "passed" or row.get("head") != data.get("head"):
-            errors.append(f"{tag} verification failed or stale")
+            errors.append(f"{tag} ({cid}) verification failed or stale")
+        else:
+            passed_criteria.add(cid)
     if not seen:
         errors.append("no acceptance criteria")
-    return errors
+    check_planned(data, tasks, passed_criteria, errors, required=strict_loop)
+    check_verification(data, errors, required=strict_loop)
+    check_loop_state(data, errors, halts, required=strict_loop)
+    return errors, halts
+
+
+def check_run(data: dict) -> list[str]:
+    errors, halts = _check_run_core(data, strict_loop=False)
+    return [*halts, *errors]
+
+
+def check_loop(data: dict) -> tuple[list[str], list[str]]:
+    return _check_run_core(data, strict_loop=True)
 
 
 def check_merge(data: dict) -> list[str]:
@@ -141,20 +271,29 @@ def check_merge(data: dict) -> list[str]:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("check-run", "check-merge"))
+    parser.add_argument("mode", choices=("check-run", "check-merge", "check-loop"))
     parser.add_argument("snapshot", type=Path)
     args = parser.parse_args()
     try:
         data = json.loads(args.snapshot.read_text(encoding="utf-8"),
                           object_pairs_hook=unique_object, parse_constant=reject_constant)
-        reasons = check_run(data) if args.mode == "check-run" else check_merge(data)
+        if args.mode == "check-loop":
+            reasons, halts = check_loop(data)
+        else:
+            halts = []
+            reasons = check_run(data) if args.mode == "check-run" else check_merge(data)
     except (ValueError, OSError, RecursionError) as error:
         print(f"Invalid snapshot: {error}", file=sys.stderr)
         return 2
+    if halts:
+        print("Halted:", *halts, *reasons, sep="\n- ")
+        return 3
     if reasons:
-        print("Blocked:", *reasons, sep="\n- ")
+        label = "Continue:" if args.mode == "check-loop" else "Blocked:"
+        print(label, *reasons, sep="\n- ")
         return 1
-    print("Snapshot consistent. Recheck live facts and authority. No action taken.")
+    prefix = "Loop complete and consistent." if args.mode == "check-loop" else "Snapshot consistent."
+    print(f"{prefix} Recheck live facts and authority. No action taken.")
     return 0
 
 

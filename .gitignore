@@ -4,4 +4,5 @@ __pycache__/
 dist/
 .DS_Store
 CONTINUE.md
+.factory/
 .factory-private/

@@ -4,12 +4,30 @@
   "head": "d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f",
   "design": {"revision": "D2", "preview": "invoice.html"},
   "approval": {"revision": "D2", "by": "Example owner", "reference": "Decision 3", "approved": true},
+  "planned_tasks": ["T1"],
+  "planned_criteria": ["C1"],
   "assignments": [
-    {"id": "T1", "wave": 1, "owner": "UI", "paths": ["src/invoices.ts"], "attempt": 1, "state": "done"}
+    {"id": "T1", "wave": 1, "depends_on": [], "owner": "UI", "paths": ["src/invoices.ts"], "attempt": 1, "state": "done"}
   ],
   "criteria": [
-    {"id": "C1", "task": "T1", "result": "passed", "head": "d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f", "evidence": "Example report A, test 1"}
+    {"id": "C1", "task": "T1", "result": "passed", "head": "d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f", "evidence": "Example report A, unit + E2E reload test 1"}
   ],
+  "verification": {
+    "stack": "web + firebase-emulator (auth:9099, firestore:8080)",
+    "head": "d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f",
+    "backend_isolated": true,
+    "seeded": true,
+    "e2e_status": "passed",
+    "teardown_confirmed": true,
+    "evidence": "examples/e2e-verify.md"
+  },
+  "loop": {
+    "iteration": 1,
+    "max_iterations": 8,
+    "consecutive_stalls": 0,
+    "max_stalls": 3,
+    "status": "complete"
+  },
   "pr": {
     "state": "open", "draft": false, "conflicts": false, "blocking_threads": 0,
     "head": "d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f",

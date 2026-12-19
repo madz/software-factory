@@ -2,13 +2,13 @@
 
 [Back to the README](../README.md) · [Workflow diagram](../README.md#how-software-factory-works)
 
-You describe the result you want and choose where to stop. Your coding assistant acts as the **coordinator**. It keeps the plan, decisions and evidence together as it works through [seven supporting roles](#how-the-skills-work-together). You can use one assistant for the whole job. You do not need to call each skill yourself.
+You describe the result you want and choose where to stop. Your coding assistant acts as the **coordinator**. It keeps the plan, decisions and evidence together as it loops through [eight supporting roles](#how-the-skills-work-together) until every planned item is finished and verified. You can use one assistant for the whole job. You do not need to call each skill yourself.
 
 Installing the pack makes the instructions available. **Work starts when you give the assistant a task.** There is no service running in the background. The assistant can only use the files, tools, permissions and time available in that session.
 
 The examples below follow a fictional billing app. You can [try the clickable preview](../examples/invoice.html), [inspect the proposed change](../examples/pull-request.md) and [see a handoff between assistants](../examples/continuation.md). The screenshots show only the simulation.
 
-[Permissions](#choose-where-to-stop) · [Tracking](#how-issue-tracking-works) · [Preview](#2-try-the-proposed-behavior-before-anyone-builds-it) · [Plan](#3-turn-each-promise-into-a-testable-step) · [Teamwork](#4-divide-the-work-without-overwriting-changes) · [Testing](#5-build-the-change-and-try-it-in-the-real-product) · [Review](#6-review-the-whole-change-and-fix-problems) · [PR](#7-give-reviewers-one-clear-pull-request) · [Merge](#8-check-whether-the-change-can-merge) · [Final report](#what-you-get-at-the-end)
+[Permissions](#choose-where-to-stop) · [Tracking](#how-issue-tracking-works) · [Preview](#2-try-the-proposed-behavior-before-anyone-builds-it) · [Plan](#3-turn-each-promise-into-a-testable-step) · [Teamwork](#4-divide-the-work-without-overwriting-changes) · [Build](#5-build-and-unit-test-each-slice) · [E2E Verify](#6-boot-seed-and-verify-the-real-app-end-to-end) · [Review](#7-review-the-whole-change-and-fix-problems) · [PR](#8-give-reviewers-one-clear-pull-request) · [Merge](#9-check-whether-the-change-can-merge) · [Final report](#what-you-get-at-the-end)
 
 ## Choose where to stop
 
@@ -87,25 +87,28 @@ When the tool allows model selection, the coordinator matches each task to an av
 
 If a helper goes quiet, the coordinator checks whether it is still editing before assigning its files again. It can retry a temporary interruption once after the first attempt stops. A failed test, conflicting edit or missing permission needs investigation. Changing assistants does not reset the retry count.
 
-## 5. Build the change and try it in the real product
+## 5. Build and unit-test each slice
 
-For a bug, the assistant first tries to reproduce it. When practical, it writes a test that fails for the expected reason, makes the smallest relevant change and runs that test again. It checks nearby behavior, runs the project’s standard checks and tries the combined result in the intended environment.
+For a bug, the assistant first tries to reproduce it. When practical, it writes a test that fails for the expected reason, makes the smallest relevant change and runs that test again without weakening or deleting existing assertions. It checks nearby behavior, static checks and the project build, cycling through every wave of the locked plan until all planned tasks are done.
 
-- **Web app** — Try the main action, keyboard controls, narrow screens, refresh and error recovery in a browser.
-- **Mobile app** — Try the flow on the intended device, emulator or simulator. Check navigation, retries and what happens when you return to the screen.
-- **Import, service or command** — Use controlled inputs, examine the response and check the lasting effect. An import that says “failed” might still have saved unwanted rows.
+## 6. Boot, seed and verify the real app end to end
 
-In the invoice example, a screen that says “Invoice restored” is only part of the check. The assistant needs to reload the real list and find the same invoice exactly once. It records the tested version, steps, expected result, actual result and a screenshot or short log. If it cannot open the app, that check stays **unverified**.
+Once wave changes are integrated, `factory-verify` (ideally in an independent verifier role) validates the real running product against every approved criterion:
 
-## 6. Review the whole change and fix problems
+- **Local isolation first** — Confirms the app and seed commands target only local emulators or disposable test databases (such as Firebase Emulator Auth and Firestore) and aborts immediately if staging or production endpoints are active.
+- **Boot and seed** — Starts the local backend first, polls readiness endpoints, starts the app target wired to those local ports, wipes stale state and seeds deterministic users and fixtures.
+- **Live flows and persistence** — Exercises each criterion in a real browser, simulator or CLI, **hard-reloads and verifies persistence in the local backend**, checks error recovery, keyboard/narrow layouts, zero uncaught console or 5xx errors and at least one holdout edge case.
+- **Clean teardown** — Stops every spawned server and emulator even on failure. Any failed criterion feeds straight back into the [completion loop](../skills/software-factory/references/completion-loop.md) until fixed (or a 3-strike stall circuit breaker halts and escalates). See the [Firebase Emulator E2E example](../examples/e2e-verify.md).
 
-When available, a separate reviewer examines the work. The reviewer compares the combined changes with the approved preview and plan. The review covers incorrect behavior, lost data, permissions, privacy, accessibility, effects on existing features and how easy the code will be to maintain. It also checks whether the tests would catch the original problem.
+## 7. Review the whole change and fix problems
 
-Suppose the error message disappears after a failed restore. A reviewer explains how to reproduce it and why the user is stuck. The assistant fixes the message, adds a test for Retry where possible and checks Undo and Dismiss again. It reviews the revised code before drafting the PR.
+When available, a separate reviewer examines the work. The reviewer compares the combined changes with the approved preview, locked plan and `factory-verify` evidence. The review covers incorrect behavior, silently dropped planned items, lost data, permissions, privacy, accessibility, leaked emulator/seed overrides, effects on existing features and test integrity (confirming tests were not deleted, skipped or hardcoded to pass).
 
-A significant unresolved defect stops the draft. A missing external check can be disclosed in a draft when it is safe to share, but required evidence must be available before moving forward. An assistant’s review cannot replace a required human approval.
+Suppose the error message disappears after a failed restore. A reviewer explains how to reproduce it and why the user is stuck. The assistant fixes the message, adds a test for Retry where possible, re-runs `factory-verify` on the updated tree and reviews the revised code before drafting the PR.
 
-## 7. Give reviewers one clear pull request
+A significant unresolved defect or unfinished planned task stops the draft. A missing external check can be disclosed in a draft when it is safe to share, but required evidence must be available before moving forward. An assistant’s review cannot replace a required human approval.
+
+## 8. Give reviewers one clear pull request
 
 The coordinator prepares a [draft like this one](../examples/pull-request.md). It opens with what changes for people and why, then explains the implementation, how to try it, risks and how to undo the change. It links the issue and labels each piece of evidence so a reviewer can tell what it proves.
 
@@ -120,7 +123,7 @@ The assistant checks that links work for reviewers and removes private details f
 
 **Our example ends at a draft** because that is what the request asked for. You can inspect the work before deciding whether it should go further.
 
-## 8. Check whether the change can merge
+## 9. Check whether the change can merge
 
 For an authorized full run, the coordinator checks the current PR, destination, required reviewers, unresolved discussions, conflicts and repository rules. It checks the automated tests and builds GitHub runs on the proposed change, often called **continuous integration (CI)**. It confirms that the results apply to the exact version being considered.
 
@@ -163,13 +166,14 @@ See [filled-in handoffs from Claude Code to Codex and ChatGPT](../examples/conti
 
 | Skill | What it returns |
 | --- | --- |
-| [software-factory](../skills/software-factory/SKILL.md) | One tracking issue, progress comments, evidence, checkpoints and a final report |
-| [factory-design](../skills/factory-design/SKILL.md) | Issue context, focused questions, acceptance criteria, clickable HTML and an explicit decision |
-| [factory-plan](../skills/factory-plan/SKILL.md) | Steps tied to dependencies, risks, ownership and proof |
-| [factory-swarm](../skills/factory-swarm/SKILL.md) | Isolated assignments or the same work in sequence, with one bounded retry |
-| [factory-build](../skills/factory-build/SKILL.md) | Tested changes, screenshots or logs and comparison with the approved preview |
-| [factory-review](../skills/factory-review/SKILL.md) | Findings, fixes and retest results for the integrated revision |
-| [factory-pr](../skills/factory-pr/SKILL.md) | One readable draft linked back to its tracking issue when available |
+| [software-factory](../skills/software-factory/SKILL.md) | One tracking issue, completion-loop control, progress comments, checkpoints and a final report |
+| [factory-design](../skills/factory-design/SKILL.md) | Issue context, focused questions, frozen acceptance criteria, clickable HTML and an explicit decision |
+| [factory-plan](../skills/factory-plan/SKILL.md) | Immutable task and criterion manifest with dependencies, risks, seed needs, ownership and proof |
+| [factory-swarm](../skills/factory-swarm/SKILL.md) | Wave-cycled isolated assignments or sequential execution, diff-seal validation and bounded retries |
+| [factory-build](../skills/factory-build/SKILL.md) | Implemented changes with regression, unit, static and build checks without test weakening |
+| [factory-verify](../skills/factory-verify/SKILL.md) | Booted end-to-end verification on an isolated seeded local backend, holdout checks, teardown confirmation and sanitized proof |
+| [factory-review](../skills/factory-review/SKILL.md) | Behavior, security, completeness and anti-gaming findings, fixes and retest results for the integrated revision |
+| [factory-pr](../skills/factory-pr/SKILL.md) | One readable draft linked back to its tracking issue with labeled unit, E2E and preview evidence |
 | [factory-merge](../skills/factory-merge/SKILL.md) | A verified decision to wait, correct, queue or merge the reviewed commit |
 
 Each role passes its results to the coordinator. You can also call a supporting skill directly. For example, asking `factory-pr` for a draft still requires the approved design, the reviewed changes and the evidence gathered so far. The single ZIP and Markdown guide include the same role instructions in one place.
@@ -179,5 +183,6 @@ Each role passes its results to the coordinator. You can also call a supporting 
 - [Undo an invoice archive](../examples/issue-run.md) follows a fictional issue through design and verification. Compare the [archived](../examples/proof/archived.png), [restored](../examples/proof/restored.png) and [failed](../examples/proof/retry.png) states of the preview.
 - [Reject an incomplete customer import](../examples/text-run.md) starts with a plain request and shows progress comments with evidence, including a blocked test.
 - [Sample PR](../examples/pull-request.md) shows how to distinguish what reviewers can try now from what still needs testing.
+- [Booted E2E verification](../examples/e2e-verify.md) walks through a `factory-verify` run against a web app wired to Firebase Emulator Suite.
 
 Download [invoice.html](../examples/invoice.html) or [job.html](../examples/job.html) and open it locally. Neither example uses a server or uploads data.

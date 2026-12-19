@@ -6,7 +6,7 @@ license: MIT
 
 # Protect the reviewed revision
 
-This role never grants authority. Only the coordinator may act. Require an authorized full run, matching approved design, reviewed changes, verified criteria, complete evidence, PR identity and intended destination. Preserve narrower scope. A local draft, draft-only or ready-only run ends at its boundary.
+This role never grants authority. Only the coordinator may act. Require an authorized full run, matching approved design, 100% completion-loop pass (no remaining planned tasks or criteria), fresh `factory-verify` E2E proof at the reviewed head, completed internal review with zero unresolved blocking findings, complete evidence, PR identity and intended destination. Preserve narrower scope. A local draft, draft-only or ready-only run ends at its boundary.
 
 ## Read live state
 
@@ -24,7 +24,7 @@ gh pr checks 77 -R OWNER/REPO --required
 | Already merged or closed | Report the real outcome. Confirm resulting commit if merged. No repeated write. |
 | Draft, conflicting edits, incorrect destination or unclear policy | Hold. Resolve or hand off. Never infer permission from a green button. |
 | Changed head, base or working copy | Compare changes, re-integrate as needed, refresh affected checks and evidence, re-review and verify current approvals. |
-| Significant finding, unresolved blocking thread, requested change or failed check | Diagnose and fix under the existing scope. Repeat build, review, PR update and live evaluation. |
+| Significant finding, unresolved blocking thread, requested change or failed check | Diagnose and fix under the existing scope. Repeat build, `factory-verify`, review, PR update and live evaluation. |
 | Missing authorization, required person, unknown result or pending check | Request the specific decision if allowed. Wait for pending work. If unable to monitor, save a continuation with PR, revision and next query. |
 | Required result skipped, neutral, cancelled, missing or stale | Block. Require success or documented proof the requirement does not apply. An empty list alone proves nothing. |
 | No required checks or reviews | Confirm explicitly against live policy. Still require planned verification and internal review. |
