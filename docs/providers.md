@@ -46,7 +46,7 @@ See the [handoff procedure](../skills/software-factory/references/continuation.m
 
 ## Backups and removal
 
-The install and update commands run a [pinned installer](https://github.com/madz/software-factory/blob/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py) that verifies the SHA-256 checksum published with the [latest release](https://github.com/madz/software-factory/releases/latest). The version of the skill pack updates independently of the installer.
+The install and update commands run a [pinned installer](https://github.com/madz/software-factory/blob/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py) that verifies the SHA-256 checksum published with the [latest release](https://github.com/madz/software-factory/releases/latest). The version of the skill pack updates independently of the installer.
 
 The installer checks all nine skill folders (and recognizes legacy eight-skill v1 installations so upgrades back up your existing eight folders and install all nine). It skips an identical pack and stops on a partial installation or linked skill folders. Before replacing a pack, it saves the previous folders under `~/.local/state/software-factory/` and prints the backup path. Other skills stay in place. Reapply local edits from the backup as needed.
 

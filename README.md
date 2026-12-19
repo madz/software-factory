@@ -1,6 +1,6 @@
 # Software Factory
 
-Describe what you want to change or share a GitHub issue. Your coding assistant shows you a clickable preview. Once you approve it, the assistant builds and tests the change, then prepares a **pull request (PR)** so your team can review the code and test results.
+Describe what you want to change or share a GitHub issue. Your coding assistant shows you a clickable preview. Once you approve it, the assistant locks the plan, loops until every planned item is built and verified live against an isolated local backend, audits the diff, and prepares a **pull request (PR)** with real proof.
 
 [Install or update](#install-or-update-software-factory) · [Try it](#start-in-one-minute) · [Meet the skills](#how-the-skills-work-together) · [Flowchart](#how-software-factory-works) · [Switch assistants](#running-out-of-context) · [Uninstall](#uninstall-software-factory)
 
@@ -14,7 +14,7 @@ Choose your tool below. You can [download the files without using a terminal](do
 - **Global** works across projects. Run it from any folder.
 - **Project** limits the installation to one project. Run it from that project’s main folder.
 
-Antigravity and Codex share `.agents/skills/`. Install once if you use both. The [installer](https://github.com/madz/software-factory/blob/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py) backs up local edits before updating.
+Antigravity and Codex share `.agents/skills/`. Install once if you use both. The [installer](https://github.com/madz/software-factory/blob/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py) backs up local edits before updating and upgrades existing v1 (8-skill) installs cleanly to the v2 (9-skill) pack.
 
 <a name="antigravity"></a>
 <details>
@@ -23,19 +23,19 @@ Antigravity and Codex share `.agents/skills/`. Install once if you use both. The
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - antigravity --global
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --global
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - antigravity
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity
 ```
 
 **Gemini folder only** · `~/.gemini/config/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - antigravity --gemini
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --gemini
 ```
 
 </details>
@@ -47,13 +47,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - codex --global
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - codex --global
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - codex
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - codex
 ```
 
 </details>
@@ -65,13 +65,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f
 **Global** · `~/.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - claude-code --global
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - claude-code --global
 ```
 
 **Project** · `.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - claude-code
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - claude-code
 ```
 
 </details>
@@ -81,7 +81,7 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f
 <summary><strong>ChatGPT</strong></summary>
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - chatgpt
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - chatgpt
 ```
 
 Leave the [downloaded ZIP](https://github.com/madz/software-factory/releases/latest/download/software-factory.zip) unopened. In [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), choose **Plugins → Skills → Add → Upload** and select the file. Keep one active copy.
@@ -93,7 +93,7 @@ Leave the [downloaded ZIP](https://github.com/madz/software-factory/releases/lat
 <summary><strong>Other assistants</strong></summary>
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - markdown
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - markdown
 ```
 
 Attach the [Markdown guide](https://github.com/madz/software-factory/releases/latest/download/software-factory.md) to a chat or paste it into your assistant’s instructions. Replace it when you update.
@@ -180,9 +180,13 @@ flowchart TD
 
 The coordinator keeps iterating until every planned task and approved criterion passes on the latest integrated revision. Transient interruptions allow one retry (max 2 attempts); repeated identical failures trip a 3-stall circuit breaker so a blocked run escalates or hands off cleanly instead of looping forever. Merging waits for all required approvals.
 
+- **Strict completion loop** — Once approved, planned tasks and criteria are frozen; nothing is quietly dropped or deferred as follow-up. Wire `python3 tools/check.py check-loop .factory/run.json` into host stop hooks for a deterministic exit gate ([details](docs/checks.md#wiring-check-loop-as-a-deterministic-stop-hook)).
+- **Live E2E verification (`factory-verify`)** — Boots the integrated app wired to an isolated local backend (such as Firebase Emulator), aborts if staging/prod endpoints or live credentials are active, resets and seeds deterministic data, validates real flows plus hard-reload backend persistence and holdout edge cases, and tears down all spawned processes cleanly. Target repos can optionally add a `factory.json` contract ([example](examples/e2e-verify.md)).
+- **Anti-gaming review** — `factory-review` checks that no planned items were skipped, no tests were deleted/weakened/hardcoded, and no emulator or seed overrides leaked into production paths.
+
 <a name="see-an-example"></a>
 
-[Walk through an example](docs/workflow.md) · [See a sample PR](examples/pull-request.md)
+[Walk through an example](docs/workflow.md) · [See an E2E verify run](examples/e2e-verify.md) · [See a sample PR](examples/pull-request.md)
 
 ## Running out of context?
 
@@ -203,7 +207,7 @@ flowchart TD
 Prepare a handoff to Codex with the plan, progress, files I need and the next step.
 ```
 
-For example, move from Claude Code to Codex or ChatGPT. Share only the files needed. The retry count stays the same. [See handoff examples](examples/continuation.md).
+For example, move from Claude Code to Codex or ChatGPT. Share only the files needed. The retry and stall counts stay the same. [See handoff examples](examples/continuation.md).
 
 ## Uninstall Software Factory
 
@@ -216,19 +220,19 @@ Choose the same tool and scope you installed. **Removal is immediate.** The inst
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - antigravity --global --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --global --uninstall
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - antigravity --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --uninstall
 ```
 
 **Gemini folder only** · `~/.gemini/config/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - antigravity --gemini --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --gemini --uninstall
 ```
 
 </details>
@@ -240,13 +244,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - codex --global --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - codex --global --uninstall
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - codex --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - codex --uninstall
 ```
 
 </details>
@@ -258,13 +262,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f
 **Global** · `~/.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - claude-code --global --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - claude-code --global --uninstall
 ```
 
 **Project** · `.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/803c3dae243f48447961f719d1b6d12c1d25d1b4/tools/install.py | python3 -I - claude-code --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - claude-code --uninstall
 ```
 
 </details>
@@ -277,6 +281,6 @@ For **ChatGPT**, use **Plugins → Skills** or ask your workspace admin. For oth
 
 ## Credits and license
 
-Released under the [MIT license](LICENSE). See [sources and credits](SOURCES.md) for Pstack, Gstack, Matt Pocock, Superpowers and Antigravity. Keep the [notices](NOTICE.md) with copies.
+Released under the [MIT license](LICENSE). See [sources and credits](SOURCES.md) for Pstack, Gstack, Matt Pocock, Superpowers, Antigravity, Anthropic, StrongDM and OpenAI references. Keep the [notices](NOTICE.md) with copies.
 
 [Contribute](CONTRIBUTING.md) · [Provider setup](docs/providers.md) · [Optional checks](docs/checks.md) · [Verification](docs/verification.md)
