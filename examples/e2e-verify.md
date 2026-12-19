@@ -25,4 +25,4 @@ Fictional example illustrating a `factory-verify` run on the integrated revision
 
 ## 4. Teardown confirmation
 
-Stopped the web dev server and Firebase Emulator process group cleanly and verified ports `5173`, `8080`, `9099` and `4000` were released with zero orphaned processes.
+Stopped the web dev server and Firebase Emulator process group cleanly and verified ports `5173`, `8080`, `9099` and `4000` were released with zero orphaned processes. Final visual screenshots were exported into the self-contained [HTML proof report](proof-report.html) via `factory-proof`.

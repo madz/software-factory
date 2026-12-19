@@ -118,7 +118,7 @@ class Checker(unittest.TestCase):
 
     def test_legacy_v1_snapshot_stays_compatible_with_run_and_merge(self):
         data = self.setUpRecord()
-        for key in ("planned_tasks", "planned_criteria", "verification", "loop"):
+        for key in ("planned_tasks", "planned_criteria", "verification", "proof", "loop"):
             del data[key]
         del data["assignments"][0]["depends_on"]
         self.assertEqual(self.run_check(data), [])
@@ -162,6 +162,28 @@ class Checker(unittest.TestCase):
                 errors, halts = self.loop_check(bad)
                 self.assertTrue(errors)
                 self.assertEqual(halts, [])
+        # Proof report failures block completion.
+        for key, value in [
+            ("self_contained", False), ("redacted", False),
+            ("shared_chat", False), ("issue_status", "unknown"),
+            ("head", "f" * 40), ("report", " "),
+        ]:
+            with self.subTest(proof_key=key, value=value):
+                bad = self.setUpRecord()
+                bad["proof"][key] = value
+                errors, halts = self.loop_check(bad)
+                self.assertTrue(errors)
+                self.assertEqual(halts, [])
+        # Local scope cannot claim posted GitHub issue proof; non-local scope cannot use local_only.
+        local_posted = self.setUpRecord()
+        local_posted["scope"] = "local"
+        local_posted["proof"]["issue_status"] = "posted"
+        self.assertTrue(self.loop_check(local_posted)[0])
+        local_posted["proof"]["issue_status"] = "local_only"
+        self.assertEqual(self.loop_check(local_posted), ([], []))
+        full_local_only = self.setUpRecord()
+        full_local_only["proof"]["issue_status"] = "local_only"
+        self.assertTrue(self.loop_check(full_local_only)[0])
 
     def test_check_loop_circuit_breaker_and_halt_exit_code(self):
         for mutator in (
@@ -181,12 +203,16 @@ class Checker(unittest.TestCase):
         final_iter = self.setUpRecord()
         final_iter["loop"].update(status="complete", iteration=8)
         self.assertEqual(self.invoke(json.dumps(final_iter), mode="check-loop").returncode, 0)
-        # Local diff_fingerprint mismatch invalidates E2E verification.
+        # Local diff_fingerprint mismatch invalidates E2E verification and proof.
         stale_tree = self.setUpRecord()
         stale_tree["diff_fingerprint"] = "sha256:new-edit"
         stale_tree["verification"]["diff_fingerprint"] = "sha256:old-edit"
+        stale_tree["proof"]["diff_fingerprint"] = "sha256:new-edit"
         self.assertEqual(self.invoke(json.dumps(stale_tree), mode="check-loop").returncode, 1)
         stale_tree["verification"]["diff_fingerprint"] = "sha256:new-edit"
+        stale_tree["proof"]["diff_fingerprint"] = "sha256:old-edit"
+        self.assertEqual(self.invoke(json.dumps(stale_tree), mode="check-loop").returncode, 1)
+        stale_tree["proof"]["diff_fingerprint"] = "sha256:new-edit"
         self.assertEqual(self.invoke(json.dumps(stale_tree), mode="check-loop").returncode, 0)
         in_progress = self.setUpRecord()
         in_progress["loop"]["status"] = "in_progress"

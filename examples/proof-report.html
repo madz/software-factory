@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final E2E Proof Report · Undo Invoice Archive (d24ab81)</title>
+<style>
+  :root { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --border:#cbd5e1; --ok-bg:#dcfce7; --ok-fg:#166534; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width:860px; margin:24px auto; padding:0 16px 40px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:16px; }
+  h1 { margin:0 0 8px; font-size:22px; display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  h2 { margin:0 0 10px; font-size:16px; }
+  .pill { background:var(--ok-bg); color:var(--ok-fg); font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; }
+  .meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px 16px; font-size:13px; color:var(--muted); }
+  .meta strong { color:var(--text); }
+  .figure { border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#0f172a; }
+  .figure img { display:block; width:100%; height:auto; }
+  .caption { font-size:12px; color:var(--muted); padding:8px 12px; background:#f1f5f9; border-top:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { border-bottom:1px solid var(--border); padding:8px 6px; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  pre { margin:0; padding:12px; background:#0f172a; color:#e2e8f0; border-radius:8px; font-size:12px; overflow:auto; }
+  .note { font-size:12px; color:var(--muted); margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Final End-to-End Proof Report <span class="pill">PASSED · REDACTED</span></h1>
+    <p class="note">Fictional example artifact illustrating the self-contained HTML output of <code>factory-proof</code> (zero external assets, inline data-URI capture, safe to open offline).</p>
+    <div class="meta">
+      <div><strong>Design Revision:</strong> D2 (approved)</div>
+      <div><strong>Tested Revision:</strong> <code>d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f</code></div>
+      <div><strong>Timestamp:</strong> 2026-12-19T18:30:00Z</div>
+      <div><strong>Verifier Mode:</strong> Independent verifier</div>
+      <div><strong>Stack:</strong> Web target + Firebase Emulator (Auth 9099, Firestore 8080)</div>
+      <div><strong>Isolation &amp; Seed:</strong> Local-only (<code>demo-billing-local</code>), deterministic seed</div>
+      <div><strong>Console / Network Errors:</strong> 0 uncaught console errors, 0 unexpected 5xx</div>
+      <div><strong>Teardown &amp; Tree:</strong> All processes stopped, ports free, clean <code>git status</code></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Final E2E Visual Capture (Button &amp; Persisted State)</h2>
+    <div class="figure">
+      <img alt="Final E2E capture showing Undo button restoring Invoice INV-1042 after reload" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 220'%3E%3Crect width='720' height='220' fill='%230f172a'/%3E%3Crect x='20' y='18' width='680' height='32' rx='6' fill='%231e293b'/%3E%3Ccircle cx='38' cy='34' r='5' fill='%23ef4444'/%3E%3Ccircle cx='54' cy='34' r='5' fill='%23f59e0b'/%3E%3Ccircle cx='70' cy='34' r='5' fill='%2322c55e'/%3E%3Ctext x='92' y='39' fill='%2394a3b8' font-size='12' font-family='monospace'%3Ehttp://127.0.0.1:5173/invoices · Firebase Emulator (demo-billing-local)%3C/text%3E%3Crect x='20' y='66' width='680' height='134' rx='8' fill='%231e293b' stroke='%23334155'/%3E%3Ctext x='40' y='98' fill='%23e2e8f0' font-size='16' font-weight='700' font-family='sans-serif'%3EInvoice %23INV-1042 · Active · %2448.00%3C/text%3E%3Ctext x='40' y='122' fill='%2386efac' font-size='13' font-family='sans-serif'%3ERestored via Undo button and persisted in Firestore after hard reload (0 console errors, 0 5xx)%3C/text%3E%3Crect x='40' y='142' width='140' height='36' rx='6' fill='%2314b8a6'/%3E%3Ctext x='110' y='165' text-anchor='middle' fill='%23042f2e' font-size='13' font-weight='700' font-family='sans-serif'%3EArchive Invoice%3C/text%3E%3Crect x='196' y='142' width='168' height='36' rx='6' fill='%23334155' stroke='%23475569'/%3E%3Ctext x='280' y='165' text-anchor='middle' fill='%23e2e8f0' font-size='13' font-family='sans-serif'%3EFirestore: status=active%3C/text%3E%3C/svg%3E">
+      <div class="caption">C1 · Live browser capture on revision <code>d24ab81</code> after Archive → Undo → hard reload. Redaction check: 0 secrets, 0 PII, 0 local paths.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Criteria &amp; Holdout Verification Summary</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Expected Behavior</th><th>Observed Live Result</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>C1</td><td>Undo restores archived invoice and persists across reload</td><td>Row restored once; Firestore emulator doc <code>invoices/INV-1042</code> confirmed <code>status: "active"</code> after hard reload; 0 console/5xx errors.</td><td><strong>passed</strong></td></tr>
+        <tr><td>C2</td><td>Dismiss keeps invoice archived</td><td>Row stayed hidden after reload; Firestore doc confirmed <code>status: "archived"</code>.</td><td><strong>passed</strong></td></tr>
+        <tr><td>C3</td><td>Failed restore keeps row archived and offers Retry</td><td>Injected transient fault displayed Retry banner; retry succeeded once and persisted.</td><td><strong>passed</strong></td></tr>
+        <tr><td>Holdout</td><td>Rapid double-click on Undo creates no duplicates</td><td>Single active invoice in UI and Firestore; 0 uncaught errors.</td><td><strong>passed</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Sanitized Reproduction Excerpt</h2>
+    <pre>1. firebase emulators:start --only auth,firestore --project demo-billing-local
+2. npm run dev:emulated  (FIRESTORE_EMULATOR_HOST=127.0.0.1:8080, FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099)
+3. npm run seed:e2e      (seeded billing-qa@example.test + INV-1042)
+4. Playwright E2E passed (4/4) · console errors: 0 · 5xx: 0 · teardown &amp; git status clean.</pre>
+  </div>
+</div>
+</body>
+</html>

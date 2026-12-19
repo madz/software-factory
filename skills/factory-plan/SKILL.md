@@ -8,7 +8,17 @@ license: MIT
 
 Require the requested behavior, preview and matching design approval. If absent, return to design. Preserve the user's stopping point. Inspect the current base and test commands. Do not edit production files in this role.
 
-Write the smallest plan that demonstrates the outcome end to end. Give each task a stable ID and record the complete immutable planned sets (`planned_tasks` and `planned_criteria`, matching `tools/check.py` when used) so the completion loop can verify nothing is skipped. Prefer a thin working vertical slice wired to the local backend before adding edge cases. Map every criterion, including failures and holdouts, to at least one row.
+Write the smallest plan that demonstrates the outcome end to end. **Always open every plan and replan with a Plain-English Summary** right before the technical task table so the user understands the plan immediately without asking for a translation:
+
+```markdown
+## Plain-English Summary
+- **What changes for people:** [Outcome in everyday words, no code jargon.]
+- **Order of work:** [Thin end-to-end steps in sequence.]
+- **What gets tested live:** [Real flow, persistence and visual proof checks.]
+- **What stays safe:** [Unchanged behavior and local-only test isolation.]
+```
+
+Give each task a stable ID and record the complete immutable planned sets (`planned_tasks` and `planned_criteria`, matching `tools/check.py` when used) so the completion loop can verify nothing is skipped. Prefer a thin working vertical slice wired to the local backend before adding edge cases. Map every criterion, including failures and holdouts, to at least one row.
 
 | Task and criterion | Wave & depends on | Owner and writable paths | Verification level & seed needs | Observable result | Proof |
 | --- | --- | --- | --- | --- | --- |
@@ -17,4 +27,4 @@ Write the smallest plan that demonstrates the outcome end to end. Give each task
 
 For each risk, state the symptom, mitigation and safe recovery. Include compatibility or migration needs, unaffected invariants to retest and local backend or emulator requirements for `factory-verify`. Mark blocking external inputs. Specify the integrated E2E verification check and the final review baseline. Identify required checks even if a tool is unavailable.
 
-Reject cycles, simultaneous writes to shared files in the same wave, orphan tasks, unspecified ownership and criteria without proof. Split or serialize overlapping work. Hand the complete planned manifest, ready tasks and dependency graph to the coordinator with a concise plan and approved preview summary for the tracking issue. Replan only affected tasks on changes. Preserve completed work with its evidence and state what must be rechecked.
+Reject cycles, simultaneous writes to shared files in the same wave, orphan tasks, unspecified ownership and criteria without proof. Split or serialize overlapping work. Hand the Plain-English Summary, complete planned manifest, ready tasks and dependency graph to the coordinator with the approved preview summary for the tracking issue. Replan only affected tasks on changes, refreshing the Plain-English Summary while preserving completed work with its evidence and stating what must be rechecked.

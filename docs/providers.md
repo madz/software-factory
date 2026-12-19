@@ -10,7 +10,7 @@ Follow [Install or update Software Factory](../README.md#install-or-update-softw
 
 For Windows or a setup without scripts, choose one download.
 
-- **Antigravity, Codex or Claude Code** — [Unzip the pack](https://github.com/madz/software-factory/releases/latest/download/software-factory-pack.zip). Back up any previous Software Factory folders outside the skills directory. Copy all nine folders directly into `.agents/skills/` or, for Claude Code, `.claude/skills/`. Create the destination if needed and leave unrelated skills in place.
+- **Antigravity, Codex or Claude Code** — [Unzip the pack](https://github.com/madz/software-factory/releases/latest/download/software-factory-pack.zip). Back up any previous Software Factory folders outside the skills directory. Copy all ten folders directly into `.agents/skills/` or, for Claude Code, `.claude/skills/`. Create the destination if needed and leave unrelated skills in place.
 - **ChatGPT** — [Download the ZIP](https://github.com/madz/software-factory/releases/latest/download/software-factory.zip) and follow the [upload step](../README.md#chatgpt).
 - **Other assistants** — [Download the Markdown guide](https://github.com/madz/software-factory/releases/latest/download/software-factory.md) and attach or paste it.
 
@@ -48,7 +48,7 @@ See the [handoff procedure](../skills/software-factory/references/continuation.m
 
 The install and update commands run a [pinned installer](https://github.com/madz/software-factory/blob/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py) that verifies the SHA-256 checksum published with the [latest release](https://github.com/madz/software-factory/releases/latest). The version of the skill pack updates independently of the installer.
 
-The installer checks all nine skill folders (and recognizes legacy eight-skill v1 installations so upgrades back up your existing eight folders and install all nine). It skips an identical pack and stops on a partial installation or linked skill folders. Before replacing a pack, it saves the previous folders under `~/.local/state/software-factory/` and prints the backup path. Other skills stay in place. Reapply local edits from the backup as needed.
+The installer checks all ten skill folders (and recognizes earlier eight-skill and nine-skill installations so upgrades back up your existing folders and install all ten). It skips an identical pack and stops on a partial installation or linked skill folders. Before replacing a pack, it saves the previous folders under `~/.local/state/software-factory/` and prints the backup path. Other skills stay in place. Reapply local edits from the backup as needed.
 
 Copy the [command for your provider and scope](../README.md#install-or-update-software-factory) again to get the latest release. Run **Global** from any folder or **Project** from the same project root. If Antigravity uses `~/.gemini/config/skills/`, choose the command for that folder. Keep one edition per scope.
 
@@ -65,4 +65,4 @@ The ZIP and Markdown commands only download files. A terminal command cannot rem
 
 Open a new session. If the skill still appears, check for another project, user or managed installation. To restore your edits, copy the folders from the printed backup into the original skills directory after checking for newer work. To start clean, rerun the [install command](../README.md#install-or-update-software-factory).
 
-For a manual uninstall, move only the [nine Software Factory folders](workflow.md#how-the-skills-work-together) outside the selected skills directory. If the command detects an incomplete pack, a symbolic link or an unfamiliar skill, inspect the folders first and keep anything you cannot identify.
+For a manual uninstall, move only the [ten Software Factory folders](workflow.md#how-the-skills-work-together) outside the selected skills directory. If the command detects an incomplete pack, a symbolic link or an unfamiliar skill, inspect the folders first and keep anything you cannot identify.

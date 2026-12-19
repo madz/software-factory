@@ -6,7 +6,7 @@ license: MIT
 
 # Prepare one useful draft
 
-Require design approval, a known base and head, completed completion-loop ledger (every planned task done and every criterion verified on `head`), `factory-verify` record, completed internal review and no unresolved significant finding. Return unresolved defects or unfinished planned items to the coordinator's completion loop. Missing external verification can be explained in a draft, but blocks promotion to ready. A local-only run or missing write access returns a complete local title and body. Only the authorized coordinator publishes.
+Require design approval, a known base and head, completed completion-loop ledger (every planned task done and every criterion verified on `head`), `factory-verify` record, redacted `factory-proof` HTML report, completed internal review and no unresolved significant finding. Return unresolved defects or unfinished planned items to the coordinator's completion loop. Missing external verification can be explained in a draft, but blocks promotion to ready. A local-only run or missing write access returns a complete local title and body. Only the authorized coordinator publishes.
 
 ## Write the body
 
@@ -31,7 +31,7 @@ Use the project's template and preserve required sections. Open with the outcome
 <!-- software-factory:end -->
 ```
 
-Include real commands or steps, test counts, booted E2E verification details from `factory-verify` (app target, isolated local backend/emulator, seeded state and teardown confirmation), the approved preview and labeled screenshots, logs or traces where useful. Distinguish unit/static tests, booted E2E verification and design preview demonstrations clearly. Use links reviewers can access at the tested revision. Check each link. Exclude local paths, restricted materials, credentials and personal data. A redacted excerpt plus steps can replace a file only if it proves the same thing. Keep the draft local if publication itself is unsafe. A missing mandatory artifact or unfinished planned item blocks promotion.
+Include real commands or steps, test counts, booted E2E verification details from `factory-verify` (app target, isolated local backend/emulator, seeded state and teardown confirmation), the redacted `factory-proof` HTML proof summary or reviewer-accessible link, the approved preview and labeled screenshots, logs or traces where useful. Distinguish unit/static tests, booted E2E verification, final visual proof reports and design preview demonstrations clearly. Use links reviewers can access at the tested revision. Check each link. Exclude local paths, restricted materials, credentials and personal data. A redacted excerpt plus steps can replace a file only if it proves the same thing. Keep the draft local if publication itself is unsafe. A missing mandatory artifact or unfinished planned item blocks promotion.
 
 Link the canonical tracking issue, whether supplied or created from text. Use its URL for a reference. Only use `Closes OWNER/REPO#42` if the change fully resolves the issue, closure is intended and the base is the repository default. For local-only, opted-out or pending tracking, omit unavailable links. Never invent a number.
 

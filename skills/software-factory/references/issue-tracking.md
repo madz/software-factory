@@ -42,6 +42,7 @@ Before posting, refresh the issue and read new comments. If they change the requ
 | Design and plan | Approved revision, acceptance criteria, planned task count, next work and safe preview or decision summary |
 | Implementation | Observable wave progress, remaining planned tasks and a relevant commit or sanitized example |
 | End-to-end verification | Booted stack, isolated local backend/emulator, seeded state, real-flow and reload results, teardown status and sanitized proof |
+| Visual proof report | Final E2E screenshot summary, redacted self-contained HTML proof report status, revision and reviewer-accessible link or safe excerpt (never local paths or raw private captures) |
 | Review and repair | Review findings, anti-gaming check, fixes, re-verification results and loop iteration state |
 | Blocker, pause or transfer | Impact, last verified result, stall or access reason, decision needed and next step. Keep the private handoff out of the issue |
 | PR and conclusion | PR link, CI and review state, completion-gate status, then confirmed merge commit or actual stopping point |
