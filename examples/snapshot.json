@@ -21,6 +21,14 @@
     "teardown_confirmed": true,
     "evidence": "examples/e2e-verify.md"
   },
+  "proof": {
+    "report": "examples/proof-report.html",
+    "head": "d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f",
+    "self_contained": true,
+    "redacted": true,
+    "shared_chat": true,
+    "issue_status": "posted"
+  },
   "loop": {
     "iteration": 1,
     "max_iterations": 8,

@@ -42,4 +42,8 @@ The independent review identified an existing-branch update gap, a missing recor
 
 ## Completion loop and E2E verification in v2.0
 
-[Scenarios 17–21](../tests/scenarios.md) cover strict completion-loop enforcement, the 3-strike stall circuit breaker, anti-test-gaming audits, booted `factory-verify` E2E verification against Firebase Emulator Suite (see [e2e-verify.md](../examples/e2e-verify.md)) and fail-closed production-endpoint aborts. Automated tests verify the 9-skill pack, backward-compatible 8→9 skill upgrades in `tools/install.py`, deterministic packaging of `factory-verify` and `references/completion-loop.md`, and `tools/check.py check-loop` exit codes (`0`, `1`, `2`, `3`).
+[Scenarios 17–21](../tests/scenarios.md) cover strict completion-loop enforcement, the 3-strike stall circuit breaker, anti-test-gaming audits, booted `factory-verify` E2E verification against Firebase Emulator Suite (see [e2e-verify.md](../examples/e2e-verify.md)) and fail-closed production-endpoint aborts. Automated tests verify the pack, backward-compatible installer upgrades in `tools/install.py`, deterministic packaging of `factory-verify` and `references/completion-loop.md`, and `tools/check.py check-loop` exit codes (`0`, `1`, `2`, `3`).
+
+## Visual HTML proof reports and plain-English plans
+
+[Scenarios 22–24](../tests/scenarios.md) cover `factory-proof` final E2E screenshot capture, redaction gating, self-contained HTML report export (see [proof-report.html](../examples/proof-report.html)), dual sharing in chat and on the linked GitHub issue, and automatic plain-English plan summaries in `factory-plan`. Automated tests verify the 10-skill pack, backward-compatible 8-skill and 9-skill → 10-skill upgrades in `tools/install.py`, zero external links in `examples/proof-report.html`, and `proof` validation in `tools/check.py check-loop`.

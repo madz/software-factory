@@ -1,6 +1,6 @@
 ---
 name: software-factory
-description: Turn a plain-language task into a tracked GitHub issue or reuse a supplied issue. Coordinate an approved HTML preview, strict completion-loop execution, booted end-to-end verification, review and a guarded PR with progress and evidence. Use for full runs, scoped runs, cross-provider handoffs and resuming unfinished work.
+description: Turn a plain-language task into a tracked GitHub issue or reuse a supplied issue. Coordinate an approved HTML preview, plain-English plan, strict completion-loop execution, booted end-to-end verification, visual HTML proof report, review and a guarded PR with progress and evidence. Use for full runs, scoped runs, cross-provider handoffs and resuming unfinished work.
 license: MIT
 ---
 
@@ -28,16 +28,17 @@ Load one role at a time by its exact name. In the full pack open the matching si
 | Order | Role | Exit condition |
 | --- | --- | --- |
 | 1 | `factory-design` | Tracker or explicit fallback, approved behavior, frozen criteria and matching clickable preview |
-| 2 | `factory-plan` | Complete dependency-ordered task and criterion manifest with owners, checks, seed needs and expected evidence |
+| 2 | `factory-plan` | Plain-English summary plus complete dependency-ordered task and criterion manifest with owners, checks, seed needs and expected evidence |
 | 3 | `factory-swarm` | Cycle ready waves until every planned task finishes or blocks, respecting exclusive file ownership |
 | 4 | `factory-build` | Implement each assigned task, pass focused/static/build checks without weakening tests, and integrate waves |
 | 5 | `factory-verify` | Boot the integrated app wired to an isolated local backend, seed deterministic data, pass live E2E and holdout flows, and tear down cleanly |
-| 6 | `factory-review` | Audit behavior, engineering, spec completeness and anti-gaming; resolve blocking findings and re-verify |
-| 7 | `factory-pr` | Produce a local body or create/update one draft, promoting only after the completion gate passes |
-| 8 | `factory-merge` | Wait, correct, hand off or confirm the authorized merge against live GitHub rules |
-| 9 | Coordinator | Enforce the completion loop and report at each stop and at completion |
+| 6 | `factory-proof` | Capture final live E2E screenshot(s), pass redaction, export a self-contained HTML proof report, and share in chat and on the linked GitHub issue when allowed |
+| 7 | `factory-review` | Audit behavior, engineering, spec completeness, proof redaction and anti-gaming; resolve blocking findings and re-verify |
+| 8 | `factory-pr` | Produce a local body or create/update one draft, promoting only after the completion gate passes |
+| 9 | `factory-merge` | Wait, correct, hand off or confirm the authorized merge against live GitHub rules |
+| 10 | Coordinator | Enforce the completion loop, lead plans with plain-English summaries, and report at each stop and at completion |
 
-No later entry point waives prerequisites. Iterate waves, build, `factory-verify` and `factory-review` under the [completion loop procedure](references/completion-loop.md) until every planned task is `done` and every approved criterion is `passed` on the current integrated revision (or an explicit external blocker, stall circuit breaker or handoff stops the run). Never declare a run finished while planned items remain unchecked or deferred. A scope or behavior change returns to design. A correction reopens the relevant implementation, tests, E2E verification, review and PR evidence. When blocked, finish independent authorized work and name what would unblock the rest. Only the coordinator integrates or writes to GitHub.
+No later entry point waives prerequisites. Iterate waves, build, `factory-verify`, `factory-proof` and `factory-review` under the [completion loop procedure](references/completion-loop.md) until every planned task is `done` and every approved criterion is `passed` on the current integrated revision (or an explicit external blocker, stall circuit breaker or handoff stops the run). Never declare a run finished while planned items remain unchecked or deferred. A scope or behavior change returns to design. A correction reopens the relevant implementation, tests, E2E verification, proof report, review and PR evidence. When blocked, finish independent authorized work and name what would unblock the rest. Only the coordinator integrates or writes to GitHub.
 
 ## Private run record and final report
 
@@ -54,6 +55,7 @@ Loop state / iteration / consecutive stalls (max 3) / planned tasks and criteria
 Criterion ID | expected behavior | task | depends on | owner | attempt | state
 Task | files and changes | environment | check | actual result | revision | evidence
 E2E verification | stack and local backend | isolation | seed state | teardown | revision | result
+Proof report | HTML artifact path and digest | redaction | chat shared | issue comment URL or local/pending | revision
 Review findings | severity | fix or rationale | retest | remaining risk
 Remote writes attempted and confirmed / PR URL and state / CI and reviews
 Last confirmed remote head / previous and intended managed PR blocks or digests

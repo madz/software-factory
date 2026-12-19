@@ -159,6 +159,38 @@ def check_verification(data, errors, *, required):
         errors.append("verification.teardown_confirmed must be true")
 
 
+def check_proof(data, errors, *, required):
+    if "proof" not in data:
+        if required:
+            errors.append("run.proof missing")
+        return
+    p = data["proof"]
+    fields(p, "proof", errors, report=str, head=str, self_contained=bool,
+           redacted=bool, shared_chat=bool, issue_status=str)
+    if p.get("head") != data.get("head"):
+        errors.append("proof covers a different revision")
+    if "diff_fingerprint" in data:
+        fp = data["diff_fingerprint"]
+        if type(fp) is not str or not fp.strip():
+            raise ValueError("run.diff_fingerprint must be a non-empty string")
+        if p.get("diff_fingerprint") != fp:
+            errors.append("proof.diff_fingerprint differs from local working tree")
+    if p.get("self_contained") is not True:
+        errors.append("proof.self_contained must be true")
+    if p.get("redacted") is not True:
+        errors.append("proof.redacted must be true")
+    if p.get("shared_chat") is not True:
+        errors.append("proof.shared_chat must be true")
+    issue_status = p.get("issue_status")
+    valid_issue_statuses = ("posted", "local_only", "pending_draft", "opted_out")
+    if issue_status not in valid_issue_statuses:
+        errors.append(f"proof.issue_status must be one of {', '.join(valid_issue_statuses)}")
+    elif data.get("scope") == "local" and issue_status == "posted":
+        errors.append("local scope cannot post proof to GitHub issue")
+    elif data.get("scope") in ("draft", "ready", "full") and issue_status == "local_only":
+        errors.append("non-local scope must use posted, pending_draft or opted_out for proof.issue_status")
+
+
 def check_loop_state(data, errors, halts, *, required):
     if "loop" not in data:
         if required:
@@ -221,6 +253,7 @@ def _check_run_core(data: dict, *, strict_loop: bool) -> tuple[list[str], list[s
         errors.append("no acceptance criteria")
     check_planned(data, tasks, passed_criteria, errors, required=strict_loop)
     check_verification(data, errors, required=strict_loop)
+    check_proof(data, errors, required=strict_loop)
     check_loop_state(data, errors, halts, required=strict_loop)
     return errors, halts
 

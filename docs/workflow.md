@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Workflow diagram](../README.md#how-software-factory-works)
 
-You describe the result you want and choose where to stop. Your coding assistant acts as the **coordinator**. It keeps the plan, decisions and evidence together as it loops through [eight supporting roles](#how-the-skills-work-together) until every planned item is finished and verified. You can use one assistant for the whole job. You do not need to call each skill yourself.
+You describe the result you want and choose where to stop. Your coding assistant acts as the **coordinator**. It keeps the plan, decisions and evidence together as it loops through [nine supporting roles](#how-the-skills-work-together) until every planned item is finished and verified. You can use one assistant for the whole job. You do not need to call each skill yourself.
 
 Installing the pack makes the instructions available. **Work starts when you give the assistant a task.** There is no service running in the background. The assistant can only use the files, tools, permissions and time available in that session.
 
@@ -69,7 +69,7 @@ For work without a screen, the preview shows inputs and outcomes. In the [custom
 
 ## 3. Turn each promise into a testable step
 
-The assistant lists what must happen, who owns each step, what it depends on and how to check it. These observable promises are often called **acceptance criteria**. Here is a short version of the invoice plan.
+The assistant starts with a short plain-English summary of what will change and in what order, then lists what must happen, who owns each step, what it depends on and how to check it. These observable promises are often called **acceptance criteria**. Here is a short version of the invoice plan.
 
 | What people need | Work and order | How to prove it in the real app |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ Once wave changes are integrated, `factory-verify` (ideally in an independent ve
 - **Local isolation first** — Confirms the app and seed commands target only local emulators or disposable test databases (such as Firebase Emulator Auth and Firestore) and aborts immediately if staging or production endpoints are active.
 - **Boot and seed** — Starts the local backend first, polls readiness endpoints, starts the app target wired to those local ports, wipes stale state and seeds deterministic users and fixtures.
 - **Live flows and persistence** — Exercises each criterion in a real browser, simulator or CLI, **hard-reloads and verifies persistence in the local backend**, checks error recovery, keyboard/narrow layouts, zero uncaught console or 5xx errors and at least one holdout edge case.
-- **Clean teardown** — Stops every spawned server and emulator even on failure. Any failed criterion feeds straight back into the [completion loop](../skills/software-factory/references/completion-loop.md) until fixed (or a 3-strike stall circuit breaker halts and escalates). See the [Firebase Emulator E2E example](../examples/e2e-verify.md).
+- **Clean teardown & visual proof** — Stops every spawned server and emulator even on failure, then runs `factory-proof` to capture final live screenshots, redact sensitive data, export one self-contained [HTML proof report](../examples/proof-report.html), and share it in chat and on the linked GitHub issue when tracking is enabled. Any failed criterion feeds straight back into the [completion loop](../skills/software-factory/references/completion-loop.md) until fixed (or a 3-strike stall circuit breaker halts and escalates). See the [Firebase Emulator E2E example](../examples/e2e-verify.md).
 
 ## 7. Review the whole change and fix problems
 
@@ -172,6 +172,7 @@ See [filled-in handoffs from Claude Code to Codex and ChatGPT](../examples/conti
 | [factory-swarm](../skills/factory-swarm/SKILL.md) | Wave-cycled isolated assignments or sequential execution, diff-seal validation and bounded retries |
 | [factory-build](../skills/factory-build/SKILL.md) | Implemented changes with regression, unit, static and build checks without test weakening |
 | [factory-verify](../skills/factory-verify/SKILL.md) | Booted end-to-end verification on an isolated seeded local backend, holdout checks, teardown confirmation and sanitized proof |
+| [factory-proof](../skills/factory-proof/SKILL.md) | Final live E2E screenshots, redaction gate, self-contained HTML proof report and sharing to chat and linked GitHub issue |
 | [factory-review](../skills/factory-review/SKILL.md) | Behavior, security, completeness and anti-gaming findings, fixes and retest results for the integrated revision |
 | [factory-pr](../skills/factory-pr/SKILL.md) | One readable draft linked back to its tracking issue with labeled unit, E2E and preview evidence |
 | [factory-merge](../skills/factory-merge/SKILL.md) | A verified decision to wait, correct, queue or merge the reviewed commit |
@@ -184,5 +185,6 @@ Each role passes its results to the coordinator. You can also call a supporting 
 - [Reject an incomplete customer import](../examples/text-run.md) starts with a plain request and shows progress comments with evidence, including a blocked test.
 - [Sample PR](../examples/pull-request.md) shows how to distinguish what reviewers can try now from what still needs testing.
 - [Booted E2E verification](../examples/e2e-verify.md) walks through a `factory-verify` run against a web app wired to Firebase Emulator Suite.
+- [Visual HTML proof report](../examples/proof-report.html) shows a self-contained `factory-proof` artifact with inline screenshot proof.
 
 Download [invoice.html](../examples/invoice.html) or [job.html](../examples/job.html) and open it locally. Neither example uses a server or uploads data.

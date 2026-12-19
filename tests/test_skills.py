@@ -22,17 +22,18 @@ class Skills(unittest.TestCase):
                 self.manifest(name)
 
     def test_execution_modules_and_examples(self):
-        for name in ("factory-swarm", "factory-build", "factory-verify", "factory-review"):
+        for name in ("factory-swarm", "factory-build", "factory-verify", "factory-proof", "factory-review"):
             with self.subTest(name=name):
                 self.manifest(name)
-        for name in ("invoice", "job"):
+        for name in ("invoice", "job", "proof-report"):
             path = Path("examples", name + ".html")
             self.assertTrue(path.is_file(), str(path))
-            self.assertNotRegex(path.read_text(), r'(src|href)="https?://')
+            self.assertNotRegex(path.read_text(encoding="utf8"), r'(src|href)="https?://')
 
     def test_complete_skill_set(self):
         expected = {"software-factory", "factory-design", "factory-plan", "factory-swarm",
-                    "factory-build", "factory-verify", "factory-review", "factory-pr", "factory-merge"}
+                    "factory-build", "factory-verify", "factory-proof", "factory-review",
+                    "factory-pr", "factory-merge"}
         self.assertEqual({p.parent.name for p in Path("skills").glob("*/SKILL.md")}, expected)
         for name in expected:
             self.manifest(name)
@@ -73,6 +74,14 @@ class Skills(unittest.TestCase):
         for keyword in ("emulator", "seed", "reload", "teardown", "abort"):
             with self.subTest(keyword=keyword):
                 self.assertIn(keyword, body)
+
+    def test_proof_skill_and_plain_plan_summary(self):
+        proof = self.manifest("factory-proof").lower()
+        for keyword in ("screenshot", "html", "redact", "chat", "github issue", "data:"):
+            with self.subTest(keyword=keyword):
+                self.assertIn(keyword, proof)
+        plan = self.manifest("factory-plan").lower()
+        self.assertIn("plain-english summary", plan)
 
     def test_handoff_carries_tracker_identity_and_pending_writes(self):
         source = Path("skills/software-factory/references/continuation.md")

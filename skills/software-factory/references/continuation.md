@@ -27,7 +27,7 @@ Context [request, users, constraints, decisions, approval revision and source, o
 Tracker [mode, task key, issue URL or create status, last comment URL, pending update key and evidence].
 Reuse the issue. Check live issues and comments before any retry. Keep local-only and opt-out boundaries.
 Plan [all planned task and criterion IDs, completed, current, remaining in dependency order].
-Loop [iteration, consecutive stalls of 3, E2E verification state and local backend/teardown status].
+Loop [iteration, consecutive stalls of 3, E2E verification, HTML proof report and teardown status].
 Workspace [repo, base and SHA, branch, head SHA, staged/unstaged/untracked changes and owners].
 Files [relative paths, purpose, available here/attached/needed]. Protect [unrelated work].
 Evidence [commands, environment, actual results, revision, outstanding tests and reviews].
@@ -38,7 +38,7 @@ If the live PR block matches the intended one, skip the update. Preserve human e
 Compare actual criteria and preview with the approval, even if labels match. Pause for new approval if changed or missing.
 Freeze files of active or uncertain writers until confirmed stopped. Keep attempt counts (max 2) and stall counts (max 3).
 Resume the first safe unfinished step and keep iterating until every planned task and criterion is verified or blocked. Stop at [boundary].
-Verify the integrated change end to end with factory-verify against [criteria], review fixes, report evidence and remaining gaps.
+Verify the integrated change end to end with factory-verify, export and share proof via factory-proof against [criteria], review fixes, report evidence and remaining gaps.
 If missing access, request only [specific missing input] and continue independent safe work.
 ```
 

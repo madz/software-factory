@@ -1,6 +1,6 @@
 # Software Factory
 
-Describe what you want to change or share a GitHub issue. Your coding assistant shows you a clickable preview. Once you approve it, the assistant locks the plan, loops until every planned item is built and verified live against an isolated local backend, audits the diff, and prepares a **pull request (PR)** with real proof.
+Describe what you want to change or share a GitHub issue. Your coding assistant shows you a clickable preview, explains the plan in plain terms, loops until every planned item is built and verified live against an isolated local backend, exports a visual HTML proof report to chat and your GitHub issue, audits the diff, and prepares a **pull request (PR)**.
 
 [Install or update](#install-or-update-software-factory) · [Try it](#start-in-one-minute) · [Meet the skills](#how-the-skills-work-together) · [Flowchart](#how-software-factory-works) · [Switch assistants](#running-out-of-context) · [Uninstall](#uninstall-software-factory)
 
@@ -14,7 +14,7 @@ Choose your tool below. You can [download the files without using a terminal](do
 - **Global** works across projects. Run it from any folder.
 - **Project** limits the installation to one project. Run it from that project’s main folder.
 
-Antigravity and Codex share `.agents/skills/`. Install once if you use both. The [installer](https://github.com/madz/software-factory/blob/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py) backs up local edits before updating and upgrades existing v1 (8-skill) installs cleanly to the v2 (9-skill) pack.
+Antigravity and Codex share `.agents/skills/`. Install once if you use both. The [installer](https://github.com/madz/software-factory/blob/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py) backs up local edits before updating and upgrades existing v1 (8-skill) and v2 (9-skill) installs cleanly to the 10-skill pack.
 
 <a name="antigravity"></a>
 <details>
@@ -23,19 +23,19 @@ Antigravity and Codex share `.agents/skills/`. Install once if you use both. The
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --global
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - antigravity --global
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - antigravity
 ```
 
 **Gemini folder only** · `~/.gemini/config/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --gemini
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - antigravity --gemini
 ```
 
 </details>
@@ -47,13 +47,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d5
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - codex --global
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - codex --global
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - codex
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - codex
 ```
 
 </details>
@@ -65,13 +65,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d5
 **Global** · `~/.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - claude-code --global
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - claude-code --global
 ```
 
 **Project** · `.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - claude-code
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - claude-code
 ```
 
 </details>
@@ -81,7 +81,7 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d5
 <summary><strong>ChatGPT</strong></summary>
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - chatgpt
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - chatgpt
 ```
 
 Leave the [downloaded ZIP](https://github.com/madz/software-factory/releases/latest/download/software-factory.zip) unopened. In [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), choose **Plugins → Skills → Add → Upload** and select the file. Keep one active copy.
@@ -93,7 +93,7 @@ Leave the [downloaded ZIP](https://github.com/madz/software-factory/releases/lat
 <summary><strong>Other assistants</strong></summary>
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - markdown
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - markdown
 ```
 
 Attach the [Markdown guide](https://github.com/madz/software-factory/releases/latest/download/software-factory.md) to a chat or paste it into your assistant’s instructions. Replace it when you update.
@@ -127,21 +127,22 @@ A **draft** is a first version of the PR. **Merging** adds the reviewed changes 
 
 ## How the skills work together
 
-A **skill** is a set of instructions your assistant follows for a specific job. Start with `software-factory`. It coordinates the other eight skills in a strict completion loop, even when one assistant does all the work. Select a skill name to read its instructions.
+A **skill** is a set of instructions your assistant follows for a specific job. Start with `software-factory`. It coordinates the other nine skills in a strict completion loop, even when one assistant does all the work. Select a skill name to read its instructions.
 
 | Skill | What it does for you |
 | --- | --- |
 | [software-factory](skills/software-factory/SKILL.md) | **Coordinates the work.** Locks the plan, enforces the completion loop, posts progress when allowed and saves where to resume. |
 | [factory-design](skills/factory-design/SKILL.md) | **Previews the change.** Asks what matters, freezes acceptance criteria and makes a clickable HTML preview for you to approve. |
-| [factory-plan](skills/factory-plan/SKILL.md) | **Plans the steps.** Breaks the change into dependency-ordered slices, seed needs and testable proof for every criterion. |
+| [factory-plan](skills/factory-plan/SKILL.md) | **Plans in plain English + steps.** Opens with a plain-English summary, then breaks the change into dependency-ordered slices, seed needs and testable proof. |
 | [factory-swarm](skills/factory-swarm/SKILL.md) | **Divides the work.** Cycles ready waves across assistants with isolated workspaces and exclusive file ownership. |
 | [factory-build](skills/factory-build/SKILL.md) | **Builds and unit-tests.** Implements each task with regression, static and build checks without weakening tests. |
 | [factory-verify](skills/factory-verify/SKILL.md) | **Verifies live flows.** Boots the real app wired to an isolated local backend (like Firebase Emulator), seeds test data, validates persistence and tears down cleanly. |
-| [factory-review](skills/factory-review/SKILL.md) | **Checks the changes.** Audits behavior, security, spec completeness and anti-gaming, then re-verifies fixes. |
-| [factory-pr](skills/factory-pr/SKILL.md) | **Prepares the PR.** Explains what changed, why it matters and how to verify it. Links the issue and E2E evidence. |
+| [factory-proof](skills/factory-proof/SKILL.md) | **Exports visual E2E proof.** Captures final live E2E screenshot(s), redacts sensitive data, exports a self-contained HTML proof report and shares it in chat and on the linked GitHub issue. |
+| [factory-review](skills/factory-review/SKILL.md) | **Checks the changes.** Audits behavior, security, spec completeness, proof redaction and anti-gaming, then re-verifies fixes. |
+| [factory-pr](skills/factory-pr/SKILL.md) | **Prepares the PR.** Explains what changed, why it matters and how to verify it. Links the issue, E2E evidence and proof report. |
 | [factory-merge](skills/factory-merge/SKILL.md) | **Guards the merge.** Checks the completion gate, latest code, required tests and approvals. Merges only with permission. |
 
-**Example** — For the invoice request above, you try **Undo** in the preview first. After you approve it, the assistant builds the change, boots the app against a seeded local backend, checks that the restored invoice survives a hard reload, and cleans up. [See an E2E verification example](examples/e2e-verify.md).
+**Example** — For the invoice request above, you try **Undo** in the preview first. After you approve it, the assistant explains the plan in plain terms, builds the change, boots the app against a seeded local backend, captures final live screenshot proof into a self-contained [HTML proof report](examples/proof-report.html), and shares it in chat and on the issue. [See an E2E verification example](examples/e2e-verify.md).
 
 ## How Software Factory works
 
@@ -161,7 +162,8 @@ flowchart TD
     E -->|Next wave| D
     E --> V["Boot app & local<br/>backend, seed, E2E"]
     V -->|Fix defect| D
-    V --> F["Review & audit<br/>anti-gaming"]
+    V --> P["Export HTML proof<br/>Share in chat & issue"]
+    P --> F["Review & audit<br/>anti-gaming"]
     F -->|Fix defect| D
     F --> K{"All planned items<br/>verified?"}
     K -->|Remaining| D
@@ -175,18 +177,20 @@ flowchart TD
     classDef action fill:#edf6fb,stroke:#41738a,color:#18334e
     class A,J bookend
     class C,K,H decision
-    class B,D,E,V,F,G,I action
+    class B,D,E,V,P,F,G,I action
 ```
 
 The coordinator keeps iterating until every planned task and approved criterion passes on the latest integrated revision. Transient interruptions allow one retry (max 2 attempts); repeated identical failures trip a 3-stall circuit breaker so a blocked run escalates or hands off cleanly instead of looping forever. Merging waits for all required approvals.
 
 - **Strict completion loop** — Once approved, planned tasks and criteria are frozen; nothing is quietly dropped or deferred as follow-up. Wire `python3 tools/check.py check-loop .factory/run.json` into host stop hooks for a deterministic exit gate ([details](docs/checks.md#wiring-check-loop-as-a-deterministic-stop-hook)).
 - **Live E2E verification (`factory-verify`)** — Boots the integrated app wired to an isolated local backend (such as Firebase Emulator), aborts if staging/prod endpoints or live credentials are active, resets and seeds deterministic data, validates real flows plus hard-reload backend persistence and holdout edge cases, and tears down all spawned processes cleanly. Target repos can optionally add a `factory.json` contract ([example](examples/e2e-verify.md)).
-- **Anti-gaming review** — `factory-review` checks that no planned items were skipped, no tests were deleted/weakened/hardcoded, and no emulator or seed overrides leaked into production paths.
+- **Visual HTML proof (`factory-proof`)** — Captures final live E2E screenshots (e.g., verifying a button change), redacts secrets/PII, exports a standalone HTML proof report with inline images ([sample report](examples/proof-report.html)), and shares it in chat and on the linked GitHub issue when tracking is enabled.
+- **Plain-English plans (`factory-plan`)** — Every plan opens with a concise plain-English summary before the technical dependency table.
+- **Anti-gaming review** — `factory-review` checks that no planned items were skipped, no tests were deleted/weakened/hardcoded, no unredacted proof leaked, and no emulator or seed overrides leaked into production paths.
 
 <a name="see-an-example"></a>
 
-[Walk through an example](docs/workflow.md) · [See an E2E verify run](examples/e2e-verify.md) · [See a sample PR](examples/pull-request.md)
+[Walk through an example](docs/workflow.md) · [See an E2E verify run](examples/e2e-verify.md) · [See an HTML proof report](examples/proof-report.html) · [See a sample PR](examples/pull-request.md)
 
 ## Running out of context?
 
@@ -211,7 +215,7 @@ For example, move from Claude Code to Codex or ChatGPT. Share only the files nee
 
 ## Uninstall Software Factory
 
-Choose the same tool and scope you installed. **Removal is immediate.** The installer first saves your installed skill folders (nine in v2, or eight from v1) under `~/.local/state/software-factory/`. Removing a shared copy affects both Antigravity and Codex.
+Choose the same tool and scope you installed. **Removal is immediate.** The installer first saves your installed skill folders (ten in the latest pack, or eight/nine from earlier releases) under `~/.local/state/software-factory/`. Removing a shared copy affects both Antigravity and Codex.
 
 <a name="uninstall-from-antigravity"></a>
 <details>
@@ -220,19 +224,19 @@ Choose the same tool and scope you installed. **Removal is immediate.** The inst
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --global --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - antigravity --global --uninstall
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - antigravity --uninstall
 ```
 
 **Gemini folder only** · `~/.gemini/config/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - antigravity --gemini --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - antigravity --gemini --uninstall
 ```
 
 </details>
@@ -244,13 +248,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d5
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - codex --global --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - codex --global --uninstall
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - codex --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - codex --uninstall
 ```
 
 </details>
@@ -262,13 +266,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d5
 **Global** · `~/.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - claude-code --global --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - claude-code --global --uninstall
 ```
 
 **Project** · `.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/2fbfc4b058d53b29436647eef28d1acdd1fa3b03/tools/install.py | python3 -I - claude-code --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py | python3 -I - claude-code --uninstall
 ```
 
 </details>

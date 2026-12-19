@@ -18,6 +18,7 @@ The proposed UI keeps the recovery action until restoration succeeds or the user
 | [D2 preview](invoice.html) | Download and try the proposed interaction | Simulated design preview |
 | [Browser capture](proof/retry.png) | Retry is visible after failure | Observed in preview only |
 | [Booted E2E verification](e2e-verify.md) | Web target + Firebase Emulator seeded flow, reload persistence and teardown | Example `factory-verify` run |
+| [Visual HTML proof report](proof-report.html) | Self-contained HTML proof artifact with inline final E2E capture | Example `factory-proof` export |
 | Restore across reload (target app) | Archive, undo, hard-reload and assert persisted state | Required before promotion |
 
 ## Review notes
