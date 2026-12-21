@@ -1,6 +1,6 @@
 # Software Factory
 
-Describe what you want to change or share a GitHub issue. Your coding assistant shows you a clickable preview, explains the plan in plain terms, loops until every planned item is built and verified live against an isolated local backend, exports a visual HTML proof report to chat and your GitHub issue, audits the diff, and prepares a **pull request (PR)**.
+Describe what you want to change or share a GitHub issue. Your coding assistant grills the idea with sharp questions and improvement suggestions until you're satisfied, shows you a product-matched clickable preview, explains the plan in plain terms, loops until every planned item is built and verified live in a real localhost browser or phone emulator, exports a visual HTML proof report to chat and your GitHub issue, audits the diff, and prepares a **pull request (PR)**.
 
 [Install or update](#install-or-update-software-factory) · [Try it](#start-in-one-minute) · [Meet the skills](#how-the-skills-work-together) · [Flowchart](#how-software-factory-works) · [Switch assistants](#running-out-of-context) · [Uninstall](#uninstall-software-factory)
 
@@ -14,7 +14,7 @@ Choose your tool below. You can [download the files without using a terminal](do
 - **Global** works across projects. Run it from any folder.
 - **Project** limits the installation to one project. Run it from that project’s main folder.
 
-Antigravity and Codex share `.agents/skills/`. Install once if you use both. The [installer](https://github.com/madz/software-factory/blob/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py) backs up local edits before updating and upgrades existing v1 (8-skill) and v2 (9-skill) installs cleanly to the 10-skill pack.
+Antigravity and Codex share `.agents/skills/`. Install once if you use both. The [installer](https://github.com/madz/software-factory/blob/bece7f2d87a52f5d2397eb0abd24f8893bf6f90b/tools/install.py) backs up local edits before updating and upgrades existing 8-, 9- and 10-skill installs cleanly to the 11-skill pack.
 
 <a name="antigravity"></a>
 <details>
@@ -127,11 +127,12 @@ A **draft** is a first version of the PR. **Merging** adds the reviewed changes 
 
 ## How the skills work together
 
-A **skill** is a set of instructions your assistant follows for a specific job. Start with `software-factory`. It coordinates the other nine skills in a strict completion loop, even when one assistant does all the work. Select a skill name to read its instructions.
+A **skill** is a set of instructions your assistant follows for a specific job. Start with `software-factory`. It coordinates the other ten skills in a strict completion loop, even when one assistant does all the work. Select a skill name to read its instructions.
 
 | Skill | What it does for you |
 | --- | --- |
 | [software-factory](skills/software-factory/SKILL.md) | **Coordinates the work.** Locks the plan, enforces the completion loop, posts progress when allowed and saves where to resume. |
+| [factory-grill](skills/factory-grill/SKILL.md) | **Grills the idea or plan.** Runs codebase-grounded decision rounds (`Q` with defaults + proactive `I` improvement ideas) until you're satisfied, then hands off an Agreed Decision Brief. |
 | [factory-design](skills/factory-design/SKILL.md) | **Previews the change.** Inspects your app's real look and layout, freezes criteria and makes a product-matched clickable HTML preview for you to approve. |
 | [factory-plan](skills/factory-plan/SKILL.md) | **Plans in plain English + steps.** Opens with a plain-English summary, then breaks the change into dependency-ordered slices, seed needs and testable proof. |
 | [factory-swarm](skills/factory-swarm/SKILL.md) | **Divides the work.** Cycles ready waves across assistants with isolated workspaces and exclusive file ownership. |
@@ -154,7 +155,8 @@ The assistant reads your issue and its comments or, with permission, creates one
 flowchart TD
     accTitle: From request to confirmed merge
     accDescr: Approve the preview, loop through waves, build, boot live E2E verification, review and check the PR until every planned item passes. Fix failures before merging. Pause at any step to switch providers.
-    A(["Task or issue"]) --> B["Clarify the goal<br/>Try the preview"]
+    A(["Task or issue"]) --> Q["Grill idea & suggest<br/>improvements"]
+    Q --> B["Try product-matched<br/>preview"]
     B --> C{"You approve?"}
     C -->|Revise| B
     C -->|Yes| D["Lock plan &<br/>assign next wave"]
@@ -177,11 +179,12 @@ flowchart TD
     classDef action fill:#edf6fb,stroke:#41738a,color:#18334e
     class A,J bookend
     class C,K,H decision
-    class B,D,E,V,P,F,G,I action
+    class Q,B,D,E,V,P,F,G,I action
 ```
 
 The coordinator keeps iterating until every planned task and approved criterion passes on the latest integrated revision. Transient interruptions allow one retry (max 2 attempts); repeated identical failures trip a 3-stall circuit breaker so a blocked run escalates or hands off cleanly instead of looping forever. Merging waits for all required approvals.
 
+- **Decision-tree grilling (`factory-grill`)** — Before building a mockup (or anytime you want to stress-test a plan), inspects your repo first, runs quick rounds of frontier questions (`Q` with recommended defaults) plus proactive codebase-grounded improvement ideas (`I` with impact/effort), supports fast-track shortcuts (`"accept all defaults"`, `"skip grill"`), and hands an Agreed Decision Brief straight to `factory-design` so nothing is asked twice.
 - **Strict completion loop** — Once approved, planned tasks and criteria are frozen; nothing is quietly dropped or deferred as follow-up. Wire `python3 tools/check.py check-loop .factory/run.json` into host stop hooks for a deterministic exit gate ([details](docs/checks.md#wiring-check-loop-as-a-deterministic-stop-hook)).
 - **Live E2E verification (`factory-verify`)** — Runs end-to-end checks interactively in a **real localhost browser or phone emulator/simulator** connected to a local Firebase Emulator, local server or explicitly authorized staging server (rather than relying solely on headless or script-only checks), hard-aborts on production endpoints or live prod credentials, seeds deterministic data, validates real flows plus hard-reload backend persistence and holdout edge cases, and tears down cleanly. Target repos can optionally add a `factory.json` contract ([example](examples/e2e-verify.md)).
 - **Visual HTML proof (`factory-proof`)** — Captures final live E2E screenshots (e.g., verifying a button change), redacts secrets/PII, exports a standalone HTML proof report with inline images ([sample report](examples/proof-report.html)), and shares it in chat and on the linked GitHub issue when tracking is enabled.
@@ -215,7 +218,7 @@ For example, move from Claude Code to Codex or ChatGPT. Share only the files nee
 
 ## Uninstall Software Factory
 
-Choose the same tool and scope you installed. **Removal is immediate.** The installer first saves your installed skill folders (ten in the latest pack, or eight/nine from earlier releases) under `~/.local/state/software-factory/`. Removing a shared copy affects both Antigravity and Codex.
+Choose the same tool and scope you installed. **Removal is immediate.** The installer first saves your installed skill folders (eleven in the latest pack, or eight/nine/ten from earlier releases) under `~/.local/state/software-factory/`. Removing a shared copy affects both Antigravity and Codex.
 
 <a name="uninstall-from-antigravity"></a>
 <details>

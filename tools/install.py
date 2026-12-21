@@ -9,10 +9,13 @@ import tempfile
 import zipfile
 
 BASE = "https://github.com/madz/software-factory/releases/latest/download/"
-PACK = ("software-factory", "factory-design", "factory-plan", "factory-swarm",
-        "factory-build", "factory-verify", "factory-proof", "factory-review",
-        "factory-pr", "factory-merge")
+PACK = ("software-factory", "factory-grill", "factory-design", "factory-plan",
+        "factory-swarm", "factory-build", "factory-verify", "factory-proof",
+        "factory-review", "factory-pr", "factory-merge")
 PREVIOUS_PACKS = (
+    ("software-factory", "factory-design", "factory-plan", "factory-swarm",
+     "factory-build", "factory-verify", "factory-proof", "factory-review",
+     "factory-pr", "factory-merge"),
     ("software-factory", "factory-design", "factory-plan", "factory-swarm",
      "factory-build", "factory-verify", "factory-review", "factory-pr", "factory-merge"),
     ("software-factory", "factory-design", "factory-plan", "factory-swarm",
@@ -86,7 +89,7 @@ def detect_installed_pack(dest):
             or not all((dest / name / "SKILL.md").is_file() for name in installed)
             or license_file.is_symlink() or not license_file.is_file()
             or b"madz and Software Factory contributors" not in license_file.read_bytes()):
-        raise ValueError("Incomplete or unfamiliar installation. Check the ten skill folders first.")
+        raise ValueError("Incomplete or unfamiliar installation. Check the eleven skill folders first.")
     return installed
 
 

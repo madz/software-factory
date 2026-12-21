@@ -17,7 +17,7 @@ class Skills(unittest.TestCase):
         return body
 
     def test_intake_contract(self):
-        for name in ("software-factory", "factory-design", "factory-plan"):
+        for name in ("software-factory", "factory-grill", "factory-design", "factory-plan"):
             with self.subTest(name=name):
                 self.manifest(name)
 
@@ -31,9 +31,9 @@ class Skills(unittest.TestCase):
             self.assertNotRegex(path.read_text(encoding="utf8"), r'(src|href)="https?://')
 
     def test_complete_skill_set(self):
-        expected = {"software-factory", "factory-design", "factory-plan", "factory-swarm",
-                    "factory-build", "factory-verify", "factory-proof", "factory-review",
-                    "factory-pr", "factory-merge"}
+        expected = {"software-factory", "factory-grill", "factory-design", "factory-plan",
+                    "factory-swarm", "factory-build", "factory-verify", "factory-proof",
+                    "factory-review", "factory-pr", "factory-merge"}
         self.assertEqual({p.parent.name for p in Path("skills").glob("*/SKILL.md")}, expected)
         for name in expected:
             self.manifest(name)
@@ -89,6 +89,13 @@ class Skills(unittest.TestCase):
         for keyword in ("theme tokens", "navigation", "wireframe", "self-contained", "fictitious"):
             with self.subTest(keyword=keyword):
                 self.assertIn(keyword, design)
+
+    def test_grill_skill_covers_frontier_improvements_and_brief(self):
+        grill = self.manifest("factory-grill").lower()
+        for keyword in ("frontier", "recommended", "suggested improvements",
+                        "agreed decision brief", "skip grill", "trivial-task"):
+            with self.subTest(keyword=keyword):
+                self.assertIn(keyword, grill)
 
     def test_handoff_carries_tracker_identity_and_pending_writes(self):
         source = Path("skills/software-factory/references/continuation.md")

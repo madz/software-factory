@@ -6,7 +6,7 @@ license: MIT
 
 # Make each promise testable
 
-Require the requested behavior, preview and matching design approval. If absent, return to design. Preserve the user's stopping point. Inspect the current base and test commands. Do not edit production files in this role.
+Require the requested behavior, preview and matching design approval (plus any Agreed Decision Brief from `factory-grill`). If absent, return to design. Preserve the user's stopping point. Inspect the current base and test commands. Do not edit production files in this role. If the user asks to stress-test or grill the plan before building, invoke `factory-grill` and incorporate settled changes before locking the manifest.
 
 Write the smallest plan that demonstrates the outcome end to end. **Always open every plan and replan with a Plain-English Summary** right before the technical task table so the user understands the plan immediately without asking for a translation:
 

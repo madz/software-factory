@@ -1,6 +1,6 @@
 ---
 name: software-factory
-description: Turn a plain-language task into a tracked GitHub issue or reuse a supplied issue. Coordinate an approved HTML preview, plain-English plan, strict completion-loop execution, booted end-to-end verification, visual HTML proof report, review and a guarded PR with progress and evidence. Use for full runs, scoped runs, cross-provider handoffs and resuming unfinished work.
+description: Turn a plain-language task into a tracked GitHub issue or reuse a supplied issue. Coordinate decision-tree grilling, an approved HTML preview, plain-English plan, strict completion-loop execution, booted end-to-end verification, visual HTML proof report, review and a guarded PR with progress and evidence. Use for full runs, scoped runs, cross-provider handoffs and resuming unfinished work.
 license: MIT
 ---
 
@@ -27,16 +27,17 @@ Load one role at a time by its exact name. In the full pack open the matching si
 
 | Order | Role | Exit condition |
 | --- | --- | --- |
-| 1 | `factory-design` | Tracker or explicit fallback, approved behavior, frozen criteria and matching clickable preview |
-| 2 | `factory-plan` | Plain-English summary plus complete dependency-ordered task and criterion manifest with owners, checks, seed needs and expected evidence |
-| 3 | `factory-swarm` | Cycle ready waves until every planned task finishes or blocks, respecting exclusive file ownership |
-| 4 | `factory-build` | Implement each assigned task, pass focused/static/build checks without weakening tests, and integrate waves |
-| 5 | `factory-verify` | Execute E2E flows in a real localhost browser or phone emulator/simulator connected to a local Firebase Emulator, local server or authorized staging server (not headless/script-only), seed data, pass live & holdout flows, and tear down cleanly |
-| 6 | `factory-proof` | Capture final live E2E screenshot(s), pass redaction, export a self-contained HTML proof report, and share in chat and on the linked GitHub issue when allowed |
-| 7 | `factory-review` | Audit behavior, engineering, spec completeness, proof redaction and anti-gaming; resolve blocking findings and re-verify |
-| 8 | `factory-pr` | Produce a local body or create/update one draft, promoting only after the completion gate passes |
-| 9 | `factory-merge` | Wait, correct, hand off or confirm the authorized merge against live GitHub rules |
-| 10 | Coordinator | Enforce the completion loop, lead plans with plain-English summaries, and report at each stop and at completion |
+| 1 | `factory-grill` | Agreed Decision Brief (frontier empty or fast-tracked), or explicit trivial-task / skip-grill handoff to `factory-design` |
+| 2 | `factory-design` | Tracker or explicit fallback, approved behavior, frozen criteria and product-matched clickable preview reusing settled grill decisions |
+| 3 | `factory-plan` | Plain-English summary plus complete dependency-ordered task and criterion manifest with owners, checks, seed needs and expected evidence (can invoke `factory-grill` again to stress-test the plan) |
+| 4 | `factory-swarm` | Cycle ready waves until every planned task finishes or blocks, respecting exclusive file ownership |
+| 5 | `factory-build` | Implement each assigned task, pass focused/static/build checks without weakening tests, and integrate waves |
+| 6 | `factory-verify` | Execute E2E flows in a real localhost browser or phone emulator/simulator connected to a local Firebase Emulator, local server or authorized staging server (not headless/script-only), seed data, pass live & holdout flows, and tear down cleanly |
+| 7 | `factory-proof` | Capture final live E2E screenshot(s), pass redaction, export a self-contained HTML proof report, and share in chat and on the linked GitHub issue when allowed |
+| 8 | `factory-review` | Audit behavior, engineering, spec completeness, proof redaction and anti-gaming; resolve blocking findings and re-verify |
+| 9 | `factory-pr` | Produce a local body or create/update one draft, promoting only after the completion gate passes |
+| 10 | `factory-merge` | Wait, correct, hand off or confirm the authorized merge against live GitHub rules |
+| 11 | Coordinator | Enforce the completion loop, lead plans with plain-English summaries, and report at each stop and at completion |
 
 No later entry point waives prerequisites. Iterate waves, build, `factory-verify`, `factory-proof` and `factory-review` under the [completion loop procedure](references/completion-loop.md) until every planned task is `done` and every approved criterion is `passed` on the current integrated revision (or an explicit external blocker, stall circuit breaker or handoff stops the run). Never declare a run finished while planned items remain unchecked or deferred. A scope or behavior change returns to design. A correction reopens the relevant implementation, tests, E2E verification, proof report, review and PR evidence. When blocked, finish independent authorized work and name what would unblock the rest. Only the coordinator integrates or writes to GitHub.
 
@@ -50,7 +51,7 @@ Request and users / constraints / authorized stopping point
 Tracking mode / task key / owner and repo / issue number and URL or local draft
 Last confirmed update and URL / pending event key and status / safe evidence
 Repository / base ref and SHA / branch and head SHA / local changes and owners
-Design and mockup revision / approval by whom and where / open decisions
+Design and mockup revision / grill decision brief / approval by whom and where / open decisions
 Loop state / iteration / consecutive stalls (max 3) / planned tasks and criteria remaining
 Criterion ID | expected behavior | task | depends on | owner | attempt | state
 Task | files and changes | environment | check | actual result | revision | evidence

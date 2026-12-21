@@ -44,7 +44,7 @@ class Packaging(unittest.TestCase):
         self.assertNotIn("](references/", guide)
         mandatory = ["LICENSE", "NOTICE.md", "SOURCES.md"]
         names = {p.parent.name for p in Path("skills").glob("*/SKILL.md")}
-        for filename, count in [("software-factory-pack.zip", 10), ("software-factory.zip", 1)]:
+        for filename, count in [("software-factory-pack.zip", 11), ("software-factory.zip", 1)]:
             folder = self.root / filename[:-4]
             with zipfile.ZipFile(self.root / "dist" / filename) as z:
                 self.assertIsNone(z.testzip())
@@ -59,7 +59,7 @@ class Packaging(unittest.TestCase):
                 self.assertIn(source.read_text(encoding="utf-8").strip(), guide)
             for name in names - {"software-factory"}:
                 body = Path("skills", name, "SKILL.md").read_text(encoding="utf-8").split("---\n", 2)[2].strip()
-                target = (folder / name / "SKILL.md" if count == 10
+                target = (folder / name / "SKILL.md" if count == 11
                           else skill / "references" / (name + ".md"))
                 self.assertIn(body, target.read_text(encoding="utf-8"))
                 self.assertIn(body, guide)
