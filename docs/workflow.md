@@ -95,8 +95,8 @@ For a bug, the assistant first tries to reproduce it. When practical, it writes 
 
 Once wave changes are integrated, `factory-verify` (ideally in an independent verifier role) validates the real running product against every approved criterion:
 
-- **Local isolation first** — Confirms the app and seed commands target only local emulators or disposable test databases (such as Firebase Emulator Auth and Firestore) and aborts immediately if staging or production endpoints are active.
-- **Boot and seed** — Starts the local backend first, polls readiness endpoints, starts the app target wired to those local ports, wipes stale state and seeds deterministic users and fixtures.
+- **Backend safety first** — Prefers local Firebase Emulators or local servers, allows an explicitly authorized non-production staging server only with non-destructive synthetic fixtures, and hard-aborts if production endpoints or credentials are active.
+- **Real surface, boot and seed** — Starts the local backend first (or checks authorized staging health), polls readiness, launches the app in a **real localhost browser or phone emulator/simulator** (rather than relying solely on headless or script-only automated checks), and seeds deterministic users and fixtures.
 - **Live flows and persistence** — Exercises each criterion in a real browser, simulator or CLI, **hard-reloads and verifies persistence in the local backend**, checks error recovery, keyboard/narrow layouts, zero uncaught console or 5xx errors and at least one holdout edge case.
 - **Clean teardown & visual proof** — Stops every spawned server and emulator even on failure, then runs `factory-proof` to capture final live screenshots, redact sensitive data, export one self-contained [HTML proof report](../examples/proof-report.html), and share it in chat and on the linked GitHub issue when tracking is enabled. Any failed criterion feeds straight back into the [completion loop](../skills/software-factory/references/completion-loop.md) until fixed (or a 3-strike stall circuit breaker halts and escalates). See the [Firebase Emulator E2E example](../examples/e2e-verify.md).
 
@@ -171,7 +171,7 @@ See [filled-in handoffs from Claude Code to Codex and ChatGPT](../examples/conti
 | [factory-plan](../skills/factory-plan/SKILL.md) | Immutable task and criterion manifest with dependencies, risks, seed needs, ownership and proof |
 | [factory-swarm](../skills/factory-swarm/SKILL.md) | Wave-cycled isolated assignments or sequential execution, diff-seal validation and bounded retries |
 | [factory-build](../skills/factory-build/SKILL.md) | Implemented changes with regression, unit, static and build checks without test weakening |
-| [factory-verify](../skills/factory-verify/SKILL.md) | Booted end-to-end verification on an isolated seeded local backend, holdout checks, teardown confirmation and sanitized proof |
+| [factory-verify](../skills/factory-verify/SKILL.md) | Live E2E verification in a real localhost browser or phone emulator/simulator connected to a local emulator/server or authorized staging, holdout checks, teardown confirmation and sanitized proof |
 | [factory-proof](../skills/factory-proof/SKILL.md) | Final live E2E screenshots, redaction gate, self-contained HTML proof report and sharing to chat and linked GitHub issue |
 | [factory-review](../skills/factory-review/SKILL.md) | Behavior, security, completeness and anti-gaming findings, fixes and retest results for the integrated revision |
 | [factory-pr](../skills/factory-pr/SKILL.md) | One readable draft linked back to its tracking issue with labeled unit, E2E and preview evidence |

@@ -31,7 +31,7 @@ Load one role at a time by its exact name. In the full pack open the matching si
 | 2 | `factory-plan` | Plain-English summary plus complete dependency-ordered task and criterion manifest with owners, checks, seed needs and expected evidence |
 | 3 | `factory-swarm` | Cycle ready waves until every planned task finishes or blocks, respecting exclusive file ownership |
 | 4 | `factory-build` | Implement each assigned task, pass focused/static/build checks without weakening tests, and integrate waves |
-| 5 | `factory-verify` | Boot the integrated app wired to an isolated local backend, seed deterministic data, pass live E2E and holdout flows, and tear down cleanly |
+| 5 | `factory-verify` | Execute E2E flows in a real localhost browser or phone emulator/simulator connected to a local Firebase Emulator, local server or authorized staging server (not headless/script-only), seed data, pass live & holdout flows, and tear down cleanly |
 | 6 | `factory-proof` | Capture final live E2E screenshot(s), pass redaction, export a self-contained HTML proof report, and share in chat and on the linked GitHub issue when allowed |
 | 7 | `factory-review` | Audit behavior, engineering, spec completeness, proof redaction and anti-gaming; resolve blocking findings and re-verify |
 | 8 | `factory-pr` | Produce a local body or create/update one draft, promoting only after the completion gate passes |
@@ -54,7 +54,7 @@ Design and mockup revision / approval by whom and where / open decisions
 Loop state / iteration / consecutive stalls (max 3) / planned tasks and criteria remaining
 Criterion ID | expected behavior | task | depends on | owner | attempt | state
 Task | files and changes | environment | check | actual result | revision | evidence
-E2E verification | stack and local backend | isolation | seed state | teardown | revision | result
+E2E verification | execution surface & backend target | isolation/safety | seed state | teardown | revision | result
 Proof report | HTML artifact path and digest | redaction | chat shared | issue comment URL or local/pending | revision
 Review findings | severity | fix or rationale | retest | remaining risk
 Remote writes attempted and confirmed / PR URL and state / CI and reviews

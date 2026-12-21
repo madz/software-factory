@@ -157,6 +157,25 @@ def check_verification(data, errors, *, required):
         errors.append(f"verification.e2e_status is {v.get('e2e_status')!r}, expected 'passed'")
     if v.get("teardown_confirmed") is not True:
         errors.append("verification.teardown_confirmed must be true")
+    if "execution_surface" in v:
+        surface = v["execution_surface"]
+        valid_surfaces = ("localhost_browser", "phone_emulator", "phone_simulator",
+                          "desktop_app", "cli_runtime")
+        if type(surface) is not str:
+            raise ValueError("verification.execution_surface must be str")
+        if surface not in valid_surfaces:
+            errors.append(
+                f"verification.execution_surface must be one of {', '.join(valid_surfaces)}"
+            )
+    if "backend_target" in v:
+        target = v["backend_target"]
+        valid_targets = ("local_emulator", "local_server", "authorized_staging")
+        if type(target) is not str:
+            raise ValueError("verification.backend_target must be str")
+        if target not in valid_targets:
+            errors.append(
+                f"verification.backend_target must be one of {', '.join(valid_targets)}"
+            )
 
 
 def check_proof(data, errors, *, required):

@@ -14,6 +14,8 @@
   ],
   "verification": {
     "stack": "web + firebase-emulator (auth:9099, firestore:8080)",
+    "execution_surface": "localhost_browser",
+    "backend_target": "local_emulator",
     "head": "d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f",
     "backend_isolated": true,
     "seeded": true,

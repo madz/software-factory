@@ -10,7 +10,7 @@ Require a passing `factory-verify` verdict on the exact integrated revision (`HE
 
 ## 1. Capture final-state live screenshots
 
-1. Use the real running app from the final `factory-verify` pass (or re-open the verified state on the same isolated local backend/emulator before teardown) to capture clear screenshots showing each visible implemented change (for example, an updated button label/style, post-action state, hard-reload persisted state and error/recovery state).
+1. Use the real running app from the final `factory-verify` pass in the **real localhost browser or phone emulator/simulator** (connected to the local Firebase Emulator, local server or explicitly authorized staging server—never headless-only synthetic renders or design mockups) before teardown to capture clear screenshots showing each visible implemented change (for example, an updated button label/style, post-action state, hard-reload persisted state and error/recovery state).
 2. For non-UI changes (APIs, CLIs, jobs), capture a clean rendered state summary or sanitized command/output transcript card alongside persistent-store assertions.
 3. Label every capture with its criterion ID, tested revision (`HEAD`, plus uncommitted diff fingerprint when local), environment and exact user action observed.
 
@@ -29,7 +29,7 @@ Generate one standalone HTML report file (saved in a private per-run artifact lo
 - **Zero external dependencies**: embed screenshots inline as `data:` URIs (base64 PNG/WebP or inline SVG) and inline all CSS; include zero `http://` or `https://` `src`/`href` asset links.
 - **Required sections**:
   1. **Header & verdict**: run/feature title, approved design revision, exact tested revision (`HEAD`, plus uncommitted diff fingerprint when local), overall status (`PASSED`), verifier mode (`independent` or `self-verified`) and timestamp.
-  2. **Environment & safety summary**: app target, isolated local backend/emulator, seeded fixture summary, console/5xx error count (`0`) and confirmed teardown + clean tree.
+  2. **Environment & safety summary**: real execution surface (`localhost` browser or phone emulator/simulator), backend target (local Firebase Emulator, local server or authorized staging), seeded fixture summary, console/5xx error count (`0`) and confirmed teardown + clean tree.
   3. **Visual proof gallery**: live final E2E captures only (never design mockup screenshots), each labeled with criterion ID and expected-vs-observed caption.
   4. **Criteria & holdout table**: every approved criterion `C1..Cn` plus holdout check(s), observed behavior, backend persistence check and `passed` status.
   5. **Sanitized command / log excerpt**: brief redacted reproduction steps so a reviewer can repeat the check.
