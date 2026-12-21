@@ -46,4 +46,8 @@ The independent review identified an existing-branch update gap, a missing recor
 
 ## Visual HTML proof reports and plain-English plans
 
-[Scenarios 22–24](../tests/scenarios.md) cover `factory-proof` final E2E screenshot capture, redaction gating, self-contained HTML report export (see [proof-report.html](../examples/proof-report.html)), dual sharing in chat and on the linked GitHub issue, and automatic plain-English plan summaries in `factory-plan`. Automated tests verify the 10-skill pack, backward-compatible 8-skill and 9-skill → 10-skill upgrades in `tools/install.py`, zero external links in `examples/proof-report.html`, and `proof` validation in `tools/check.py check-loop`.
+[Scenarios 22–24](../tests/scenarios.md) cover `factory-proof` final E2E screenshot capture, redaction gating, self-contained HTML report export (see [proof-report.html](../examples/proof-report.html)), dual sharing in chat and on the linked GitHub issue, and automatic plain-English plan summaries in `factory-plan`. Automated tests verify the pack, backward-compatible installer upgrades in `tools/install.py`, zero external links in `examples/proof-report.html`, and `proof` validation in `tools/check.py check-loop`.
+
+## Decision-tree grilling, high-fidelity mockups and real-surface E2E
+
+[Scenarios 25–27](../tests/scenarios.md) cover product-matched HTML mockups in `factory-design`, real localhost browser / phone emulator E2E execution in `factory-verify`, and decision-tree grilling with proactive improvement ideas (`factory-grill`). Automated tests verify the 11-skill pack, backward-compatible 8-, 9- and 10-skill → 11-skill upgrades in `tools/install.py`, `execution_surface` / `backend_target` validation in `tools/check.py`, and reproducible packaging across all three editions.

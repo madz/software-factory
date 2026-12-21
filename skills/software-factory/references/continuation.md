@@ -23,7 +23,7 @@ Output **Paste into your next assistant** followed by **one filled-in text block
 Continue [run, checkpoint, timestamp, source → destination]. Goal [outcome].
 Paused at [task and exact partial state] because [reason]. First [safe action and expected observation].
 Scope [authorized stop and prohibitions]. Verify authority in the current session.
-Context [request, users, constraints, decisions, approval revision and source, open questions].
+Context [request, users, constraints, settled grill brief/decisions, approval revision and source, open questions].
 Tracker [mode, task key, issue URL or create status, last comment URL, pending update key and evidence].
 Reuse the issue. Check live issues and comments before any retry. Keep local-only and opt-out boundaries.
 Plan [all planned task and criterion IDs, completed, current, remaining in dependency order].

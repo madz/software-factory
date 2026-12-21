@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Workflow diagram](../README.md#how-software-factory-works)
 
-You describe the result you want and choose where to stop. Your coding assistant acts as the **coordinator**. It keeps the plan, decisions and evidence together as it loops through [nine supporting roles](#how-the-skills-work-together) until every planned item is finished and verified. You can use one assistant for the whole job. You do not need to call each skill yourself.
+You describe the result you want and choose where to stop. Your coding assistant acts as the **coordinator**. It keeps the plan, decisions and evidence together as it loops through [ten supporting roles](#how-the-skills-work-together) until every planned item is finished and verified. You can use one assistant for the whole job. You do not need to call each skill yourself.
 
 Installing the pack makes the instructions available. **Work starts when you give the assistant a task.** There is no service running in the background. The assistant can only use the files, tools, permissions and time available in that session.
 
@@ -34,7 +34,7 @@ archive from the invoice list. Keep the existing archive screen working.
 
 The assistant identifies the project, the branch the change should eventually join and any edits already in progress. It reads project instructions, relevant code, tests and existing decisions. It also checks whether it can run the app, access GitHub and use additional assistants. If something is missing, it explains which steps are affected.
 
-It looks for answers in the project before asking you. For example, a comment might already say that **Undo** must stay visible until dismissed. A useful remaining question is “If restoring the invoice fails, should the person be able to retry from the list?” Your answer changes what gets built and tested.
+It looks for answers in the project before asking you. For non-trivial requests, `factory-grill` runs quick decision-tree rounds presenting unblocked questions (`Q1`, `Q2`, ...) with recommended defaults plus proactive improvement ideas (`I1`, `I2`, ...) grounded in your codebase until you're satisfied (or fast-track with `"accept all defaults"` / `"skip grill"`). Trivial single-label tweaks skip grilling automatically. Settled answers flow straight into `factory-design` so nothing is asked twice.
 
 ## How issue tracking works
 
@@ -167,6 +167,7 @@ See [filled-in handoffs from Claude Code to Codex and ChatGPT](../examples/conti
 | Skill | What it returns |
 | --- | --- |
 | [software-factory](../skills/software-factory/SKILL.md) | One tracking issue, completion-loop control, progress comments, checkpoints and a final report |
+| [factory-grill](../skills/factory-grill/SKILL.md) | Codebase-grounded decision rounds (`Q` with defaults + `I` improvement ideas) and an Agreed Decision Brief |
 | [factory-design](../skills/factory-design/SKILL.md) | Issue context, focused questions, frozen acceptance criteria, clickable HTML and an explicit decision |
 | [factory-plan](../skills/factory-plan/SKILL.md) | Immutable task and criterion manifest with dependencies, risks, seed needs, ownership and proof |
 | [factory-swarm](../skills/factory-swarm/SKILL.md) | Wave-cycled isolated assignments or sequential execution, diff-seal validation and bounded retries |
