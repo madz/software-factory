@@ -4,8 +4,9 @@ Fictional example illustrating a `factory-verify` run on the integrated revision
 
 ## 1. Contract & local isolation check
 
+- **Execution surface**: Real interactive localhost browser (`http://127.0.0.1:5173`, headed session—not headless/script-only alone). For mobile apps, `factory-verify` similarly drives a real Android Emulator or iOS Simulator connected to the local Firebase Emulator (`10.0.2.2` / `localhost`), local server or explicitly authorized staging server.
 - **Config discovered**: `firebase.json` (Auth `127.0.0.1:9099`, Firestore `127.0.0.1:8080`, UI `127.0.0.1:4000`) and `package.json` (`dev:emulated`, `seed:e2e`).
-- **Isolation verified**: `FIREBASE_PROJECT_ID=demo-billing-local`, `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`, `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`, `VITE_USE_EMULATORS=true`. No production credentials or remote endpoints active.
+- **Isolation verified**: `FIREBASE_PROJECT_ID=demo-billing-local`, `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`, `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`, `VITE_USE_EMULATORS=true`. No production credentials or production endpoints active.
 
 ## 2. Boot, readiness and deterministic seeding
 

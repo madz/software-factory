@@ -71,7 +71,8 @@ class Skills(unittest.TestCase):
 
     def test_verify_skill_covers_isolation_seeding_and_teardown(self):
         body = self.manifest("factory-verify").lower()
-        for keyword in ("emulator", "seed", "reload", "teardown", "abort"):
+        for keyword in ("emulator", "seed", "reload", "teardown", "abort",
+                        "localhost browser", "phone emulator", "simulator", "staging", "headless"):
             with self.subTest(keyword=keyword):
                 self.assertIn(keyword, body)
 

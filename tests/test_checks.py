@@ -155,6 +155,8 @@ class Checker(unittest.TestCase):
             ("backend_isolated", False), ("seeded", False),
             ("e2e_status", "failed"), ("teardown_confirmed", False),
             ("head", "f" * 40),
+            ("execution_surface", "headless_only"), ("execution_surface", "script_only"),
+            ("backend_target", "production"),
         ]:
             with self.subTest(verification_key=key, value=value):
                 bad = self.setUpRecord()
@@ -162,6 +164,17 @@ class Checker(unittest.TestCase):
                 errors, halts = self.loop_check(bad)
                 self.assertTrue(errors)
                 self.assertEqual(halts, [])
+        # Valid real execution surfaces and non-production backend targets pass.
+        for surface, target in [
+            ("localhost_browser", "local_emulator"),
+            ("phone_emulator", "local_server"),
+            ("phone_simulator", "authorized_staging"),
+        ]:
+            with self.subTest(surface=surface, target=target):
+                ok = self.setUpRecord()
+                ok["verification"]["execution_surface"] = surface
+                ok["verification"]["backend_target"] = target
+                self.assertEqual(self.loop_check(ok), ([], []))
         # Proof report failures block completion.
         for key, value in [
             ("self_contained", False), ("redacted", False),
