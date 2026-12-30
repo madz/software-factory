@@ -14,7 +14,7 @@ Choose your tool below. You can [download the files without using a terminal](do
 - **Global** works across projects. Run it from any folder.
 - **Project** limits the installation to one project. Run it from that project’s main folder.
 
-Antigravity and Codex share `.agents/skills/`. Install once if you use both. The [installer](https://github.com/madz/software-factory/blob/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py) backs up local edits before updating and upgrades existing 8-, 9- and 10-skill installs cleanly to the 11-skill pack.
+Antigravity and Codex share `.agents/skills/`. Install once if you use both. The [installer](https://github.com/madz/software-factory/blob/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py) backs up local edits before updating and upgrades existing 8-, 9- and 10-skill installs cleanly to the 11-skill pack with its progress board.
 
 <a name="antigravity"></a>
 <details>
@@ -23,19 +23,19 @@ Antigravity and Codex share `.agents/skills/`. Install once if you use both. The
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - antigravity --global
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - antigravity --global
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - antigravity
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - antigravity
 ```
 
 **Gemini folder only** · `~/.gemini/config/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - antigravity --gemini
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - antigravity --gemini
 ```
 
 </details>
@@ -47,13 +47,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c93
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - codex --global
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - codex --global
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - codex
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - codex
 ```
 
 </details>
@@ -65,13 +65,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c93
 **Global** · `~/.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - claude-code --global
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - claude-code --global
 ```
 
 **Project** · `.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - claude-code
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - claude-code
 ```
 
 </details>
@@ -81,7 +81,7 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c93
 <summary><strong>ChatGPT</strong></summary>
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - chatgpt
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - chatgpt
 ```
 
 Leave the [downloaded ZIP](https://github.com/madz/software-factory/releases/latest/download/software-factory.zip) unopened. In [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), choose **Plugins → Skills → Add → Upload** and select the file. Keep one active copy.
@@ -93,7 +93,7 @@ Leave the [downloaded ZIP](https://github.com/madz/software-factory/releases/lat
 <summary><strong>Other assistants</strong></summary>
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - markdown
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - markdown
 ```
 
 Attach the [Markdown guide](https://github.com/madz/software-factory/releases/latest/download/software-factory.md) to a chat or paste it into your assistant’s instructions. Replace it when you update.
@@ -241,19 +241,19 @@ Choose the same tool and scope you installed. **Removal is immediate.** The inst
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - antigravity --global --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - antigravity --global --uninstall
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - antigravity --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - antigravity --uninstall
 ```
 
 **Gemini folder only** · `~/.gemini/config/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - antigravity --gemini --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - antigravity --gemini --uninstall
 ```
 
 </details>
@@ -265,13 +265,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c93
 **Global** · `~/.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - codex --global --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - codex --global --uninstall
 ```
 
 **Project** · `.agents/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - codex --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - codex --uninstall
 ```
 
 </details>
@@ -283,13 +283,13 @@ curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c93
 **Global** · `~/.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - claude-code --global --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - claude-code --global --uninstall
 ```
 
 **Project** · `.claude/skills/`
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py | python3 -I - claude-code --uninstall
+curl -qfsSL https://raw.githubusercontent.com/madz/software-factory/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py | python3 -I - claude-code --uninstall
 ```
 
 </details>
