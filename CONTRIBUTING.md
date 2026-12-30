@@ -9,3 +9,5 @@
 When changing `tools/install.py`, commit the tested installer first. In a second commit, point the README commands and installer links in the README and provider guide at its full commit ID. Test fresh installs, updates, uninstall and backup recovery in a temporary project and a temporary home directory. The skill pack comes from the latest release, so publishing new skills alone needs no installer change.
 
 Contributions are offered under the project's MIT license unless explicitly identified and reviewed otherwise. For a release, verify CI on the reviewed commit, regenerate the three editions in a clean checkout and publish only the three named files plus their checksum manifest. Verify the tag and download before recommending installation.
+
+To publish, add `docs/releases/vX.Y.Z.md` with a `# Title` line followed by the release text. After it is merged, open **Actions → Release → Run workflow** on `main` and enter the version. The workflow repeats the checks, builds twice, compares the uploaded files and then publishes them. It never starts by itself and it stops if that version already exists, including as a draft.
