@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 dist/
+*.board.html
 .DS_Store
 CONTINUE.md
 .factory/

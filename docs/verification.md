@@ -15,6 +15,8 @@ python3 -m unittest discover -s tests -v
 python3 tools/check.py check-run examples/snapshot.json
 python3 tools/check.py check-merge examples/snapshot.json
 python3 tools/check.py check-loop examples/snapshot.json
+python3 tools/board.py examples/run-in-progress.json -o examples/board.html
+git diff --exit-code examples/board.html
 python3 tools/package.py
 ```
 
@@ -51,3 +53,7 @@ The independent review identified an existing-branch update gap, a missing recor
 ## Decision-tree grilling, high-fidelity mockups and real-surface E2E
 
 [Scenarios 25–27](../tests/scenarios.md) cover product-matched HTML mockups in `factory-design`, real localhost browser / phone emulator E2E execution in `factory-verify`, and decision-tree grilling with proactive improvement ideas (`factory-grill`). Automated tests verify the 11-skill pack, backward-compatible 8-, 9- and 10-skill → 11-skill upgrades in `tools/install.py`, `execution_surface` / `backend_target` validation in `tools/check.py`, and reproducible packaging across all three editions.
+
+## Progress board
+
+[Scenarios 28–29](../tests/scenarios.md) cover review notes and hosts without the board tool. Automated tests cover status rules, agreement with `check-loop`, incomplete and malformed runs, escaping, refused output paths and watch mode. In Chromium at 1280 and 360 pixels wide, light and dark, selection, filters, search, keyboard use, notes, copying and refresh passed on the fictional example with no console errors or network requests. Other browsers and screen readers were not tested.

@@ -8,6 +8,8 @@ A run is not complete until every planned task is done and every approved criter
 2. Treat the planned task and criterion lists as **immutable** for the run. No worker or coordinator may silently drop, defer, merge away, or weaken a planned task or acceptance criterion to reach a green state.
 3. Splitting a task into finer subtasks is allowed only when all original criteria remain mapped and accounted for. Removing or relaxing any criterion requires returning to `factory-design` for explicit user re-approval.
 
+4. Keep each task `state` current: `waiting`, `ready`, `in_progress`, `needs_correction`, `blocked` or `done`. Only `done` satisfies the gate. Record real results only. For the progress board, optionally add `title` and `updated_at` to the run, `title` to tasks and criteria, a short `note` to a task (such as its blocker) and `stages` with `grill` and `review` states. The gate ignores these display fields. After each ledger update, refresh the board if one is in use.
+
 ## Iterate until the ledger is zero
 
 Run this outer loop until the mandatory exit gate passes:

@@ -32,6 +32,28 @@ Use UTF-8 JSON. Name every required field as in the example. Do not supply guess
 
 **Exit codes.** `0` means internally consistent (and loop complete for `check-loop`), `1` means incomplete or blocked (for `check-loop`, prints `Continue:` with exact remaining items), `2` means invalid invocation, file, JSON or field type, and `3` (`check-loop` only) means halted by the stall circuit breaker, iteration cap or explicit external blocker (`Halted:`). Change the example's PR head in a private copy and the merge check should exit `1`. Never edit a snapshot just to make it pass. Fix the underlying issue and refresh it.
 
+## See the run as a progress board
+
+```sh
+python3 tools/board.py .factory/run.json            # writes .factory/run.board.html
+python3 tools/board.py .factory/run.json --watch    # rebuilds it on each change until Ctrl-C
+```
+
+Open the HTML file in a browser. It works offline and shows the stages, a task dependency graph, a task list, the criteria and the same open items as `check-loop`. Try the fictional [example board](../examples/board.html), built from [run-in-progress.json](../examples/run-in-progress.json). Use `-o` to choose another output file.
+
+Select a task to see its owner, files, blockers and evidence. Mark it **Looks good**, **Question** or **Change request**, add a note, then choose **Copy review** and paste the message to your assistant. Notes stay in that browser. They never change the run record and are not an approval.
+
+The board uses the record format above and accepts an incomplete run. Missing data shows as “Not recorded”. A pass from another revision shows as “Out of date”. These optional fields only affect the display.
+
+| Field | Use |
+| --- | --- |
+| `title`, `updated_at` | Name of the run and an ISO 8601 time. Without a time, the board uses the time the file changed. |
+| `assignments[].title`, `assignments[].note`, `criteria[].title` | Short plain descriptions, and the reason a task is blocked or reopened |
+| `assignments[].state` | `waiting`, `ready`, `in_progress`, `needs_correction`, `blocked` or `done`. For a task that has not started, the board works out ready or waiting from its dependencies. |
+| `stages` | Object with `grill` and `review` states. No checked field covers these stages, so the board labels them as reported. Other stages come only from recorded evidence. |
+
+**Exit codes.** `0` means the board was written and `2` means it was not. The result says nothing about whether the run is complete. Use `check-loop` for that. The board contains owners, paths and evidence from your private record. Keep it private, or redact it before sharing.
+
 ## Wiring `check-loop` as a deterministic stop hook
 
 Store the live run ledger privately (for example `.factory/run.json`, excluded via `.git/info/exclude`). Harnesses that support stop hooks or shell wrappers can invoke `check-loop` before accepting turn completion:

@@ -1,0 +1,32 @@
+{
+  "title": "Undo an accidental invoice archive",
+  "updated_at": "2026-12-29T15:40:00Z",
+  "scope": "draft",
+  "base": "b36088f935963ced4309761f5fdb6484e23db4d6",
+  "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd",
+  "design": {"revision": "D2", "preview": "invoice.html"},
+  "approval": {"revision": "D2", "by": "Example owner", "reference": "Decision 3", "approved": true},
+  "stages": {"grill": "done"},
+  "planned_tasks": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"],
+  "planned_criteria": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"],
+  "assignments": [
+    {"id": "T1", "title": "Add restore action to the invoice API", "wave": 1, "depends_on": [], "owner": "Backend", "paths": ["src/api/invoices.ts"], "attempt": 1, "state": "done"},
+    {"id": "T2", "title": "Create seed data for archived invoices", "wave": 1, "depends_on": [], "owner": "Test", "paths": ["tests/seed"], "attempt": 1, "state": "done"},
+    {"id": "T3", "title": "Show Undo after archive", "wave": 2, "depends_on": ["T1"], "owner": "UI", "paths": ["src/ui/invoice-list.tsx"], "attempt": 2, "state": "done", "note": "First attempt stopped on a timeout. The retry finished."},
+    {"id": "T4", "title": "Record restore events in the audit log", "wave": 2, "depends_on": ["T1"], "owner": "Backend", "paths": ["src/api/audit.ts"], "attempt": 1, "state": "needs_correction", "note": "The log entry has no actor. Reopened after review."},
+    {"id": "T5", "title": "Offer Retry when a restore fails", "wave": 3, "depends_on": ["T3"], "owner": "UI", "paths": ["src/ui/undo-message.tsx"], "attempt": 1, "state": "in_progress"},
+    {"id": "T6", "title": "Send the archive notice to the finance channel", "wave": 2, "depends_on": ["T1"], "owner": "Integrations", "paths": ["src/notify"], "attempt": 1, "state": "blocked", "note": "Needs a sandbox webhook from the project owner."},
+    {"id": "T7", "title": "Keep the archive screen working", "wave": 3, "depends_on": ["T1", "T2"], "owner": "UI", "paths": ["src/ui/archive.tsx"], "attempt": 1, "state": "ready"},
+    {"id": "T8", "title": "Run the full flow on the seeded app", "wave": 4, "depends_on": ["T5", "T7", "T4"], "owner": "Test", "paths": ["tests/e2e"], "attempt": 1, "state": "waiting"}
+  ],
+  "criteria": [
+    {"id": "C1", "title": "Undo returns the same invoice to the active list", "task": "T3", "result": "passed", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "evidence": "Browser check 4, reload included"},
+    {"id": "C2", "title": "Dismiss keeps the invoice archived", "task": "T3", "result": "passed", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "evidence": "Browser check 5"},
+    {"id": "C3", "title": "Only an authorized user can restore", "task": "T1", "result": "passed", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "evidence": "API test run 11"},
+    {"id": "C4", "title": "Seed data resets to the same state", "task": "T2", "result": "passed", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "evidence": "Seed script run twice, same totals"},
+    {"id": "C5", "title": "The audit log names the actor", "task": "T4", "result": "failed", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "evidence": "Review finding R2"},
+    {"id": "C6", "title": "A failed restore offers Retry", "task": "T5", "result": "not_run", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "evidence": "Not run yet"},
+    {"id": "C7", "title": "The archive screen can still restore an invoice", "task": "T7", "result": "not_run", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "evidence": "Not run yet"}
+  ],
+  "loop": {"iteration": 3, "max_iterations": 8, "consecutive_stalls": 1, "max_stalls": 3, "status": "in_progress"}
+}
