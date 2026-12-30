@@ -118,7 +118,8 @@ class Checker(unittest.TestCase):
 
     def test_legacy_v1_snapshot_stays_compatible_with_run_and_merge(self):
         data = self.setUpRecord()
-        for key in ("planned_tasks", "planned_criteria", "verification", "proof", "loop"):
+        for key in ("planned_tasks", "planned_criteria", "verification", "proof", "loop",
+                    "grill", "review", "blockers"):
             del data[key]
         del data["assignments"][0]["depends_on"]
         self.assertEqual(self.run_check(data), [])
@@ -198,6 +199,59 @@ class Checker(unittest.TestCase):
         full_local_only["proof"]["issue_status"] = "local_only"
         self.assertTrue(self.loop_check(full_local_only)[0])
 
+    def test_grill_review_and_blockers(self):
+        def finding(**extra):
+            return {"id": "R9", "severity": "blocking", "status": "open", "summary": "x", **extra}
+
+        def blocker(**extra):
+            return {"id": "B1", "reason": "x", "owner": "y", "status": "open", **extra}
+
+        for label, change, ok in [
+            ("review is required", lambda d: d.pop("review"), False),
+            ("grill is optional", lambda d: d.pop("grill"), True),
+            ("blockers are optional", lambda d: d.pop("blockers"), True),
+            ("grill skipped", lambda d: d["grill"].update(status="skipped"), True),
+            ("grill open", lambda d: d["grill"].update(status="in_progress"), False),
+            ("grill unknown", lambda d: d["grill"].update(status="fine"), False),
+            ("old review", lambda d: d["review"].update(head="f" * 40), False),
+            ("changes requested", lambda d: d["review"].update(verdict="changes_requested"), False),
+            ("no reviewer", lambda d: d["review"].update(reviewer=" "), False),
+            ("self-review is allowed", lambda d: d["review"].update(independent=False), True),
+            ("open blocking", lambda d: d["review"]["findings"].append(finding()), False),
+            ("accepted blocking", lambda d: d["review"]["findings"].append(finding(status="accepted")), False),
+            ("resolved blocking", lambda d: d["review"]["findings"].append(finding(status="resolved")), True),
+            ("open minor", lambda d: d["review"]["findings"].append(finding(severity="minor")), True),
+            ("no severity", lambda d: d["review"]["findings"].append(
+                {"id": "R9", "status": "open", "summary": "x"}), False),
+            ("duplicate finding", lambda d: d["review"]["findings"].extend(
+                [finding(status="resolved")] * 2), False),
+            ("unknown task", lambda d: d["review"]["findings"].append(
+                finding(status="resolved", task="T99")), False),
+            ("open blocker", lambda d: d["blockers"].append(blocker()), False),
+            ("resolved blocker", lambda d: d["blockers"].append(blocker(status="resolved", task="T1")), True),
+            ("unknown blocker status", lambda d: d["blockers"].append(blocker(status="later")), False),
+        ]:
+            with self.subTest(label):
+                data = self.setUpRecord()
+                change(data)
+                errors, halts = self.loop_check(data)
+                self.assertEqual((not errors, halts), (ok, []), errors)
+                if label != "review is required":
+                    self.assertEqual(not self.run_check(data), ok)
+        for key, value in [("review", []), ("grill", "agreed"), ("blockers", {}), ("blockers", ["x"]),
+                           ("review", {"findings": [1]})]:
+            with self.subTest(key=key, value=value):
+                data = self.setUpRecord()
+                data[key] = value
+                self.assertEqual(self.invoke(json.dumps(data), mode="check-loop").returncode, 2)
+        stale = self.setUpRecord()
+        for key in ("verification", "proof"):
+            stale[key]["diff_fingerprint"] = "sha256:new"
+        stale["diff_fingerprint"] = "sha256:new"
+        self.assertTrue(self.loop_check(stale)[0])
+        stale["review"]["diff_fingerprint"] = "sha256:new"
+        self.assertEqual(self.loop_check(stale), ([], []))
+
     def test_check_loop_circuit_breaker_and_halt_exit_code(self):
         for mutator in (
             lambda d: d["loop"].update(consecutive_stalls=3),
@@ -221,6 +275,7 @@ class Checker(unittest.TestCase):
         stale_tree["diff_fingerprint"] = "sha256:new-edit"
         stale_tree["verification"]["diff_fingerprint"] = "sha256:old-edit"
         stale_tree["proof"]["diff_fingerprint"] = "sha256:new-edit"
+        stale_tree["review"]["diff_fingerprint"] = "sha256:new-edit"
         self.assertEqual(self.invoke(json.dumps(stale_tree), mode="check-loop").returncode, 1)
         stale_tree["verification"]["diff_fingerprint"] = "sha256:new-edit"
         stale_tree["proof"]["diff_fingerprint"] = "sha256:old-edit"

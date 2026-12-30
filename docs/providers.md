@@ -26,7 +26,7 @@ For Windows or a setup without scripts, choose one download.
 
 ## Optional stop-hook & target-repo contracts
 
-- **Completion gate stop hook**: If your host supports turn-end hooks (such as Claude Code `Stop` hooks or a shell loop wrapper), run `python3 tools/check.py check-loop .factory/run.json`. Treat exit `0` as done, exit `1` as continue with the reported missing items, and exit `3` as an explicit stall/blocker halt. See [optional checks](checks.md#wiring-check-loop-as-a-deterministic-stop-hook).
+- **Completion gate stop hook**: If your host supports turn-end hooks (such as Claude Code `Stop` hooks or a shell loop wrapper), run `check-loop` with the installed `software-factory/scripts/check.py` (or `python3 tools/check.py check-loop .factory/run.json` in a checkout). Treat exit `0` as done, exit `1` as continue with the reported missing items, and exit `3` as an explicit stall/blocker halt. See [optional checks](checks.md#wiring-check-loop-as-a-deterministic-stop-hook).
 - **Target-repo verification contract (`factory.json`)**: Target repositories may optionally commit a small `factory.json` declaring local backend/emulator start commands, readiness URLs, production-guard env vars, app boot command, reset/seed scripts and teardown command so `factory-verify` runs deterministically without guesswork. When absent, `factory-verify` discovers commands from standard project files (`firebase.json`, `package.json`, `docker-compose.yml`, etc.).
 
 ## Handoff and recovery

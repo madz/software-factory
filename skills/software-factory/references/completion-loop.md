@@ -8,7 +8,9 @@ A run is not complete until every planned task is done and every approved criter
 2. Treat the planned task and criterion lists as **immutable** for the run. No worker or coordinator may silently drop, defer, merge away, or weaken a planned task or acceptance criterion to reach a green state.
 3. Splitting a task into finer subtasks is allowed only when all original criteria remain mapped and accounted for. Removing or relaxing any criterion requires returning to `factory-design` for explicit user re-approval.
 
-4. Keep each task `state` current: `waiting`, `ready`, `in_progress`, `needs_correction`, `blocked` or `done`. Only `done` satisfies the gate. Record real results only. For the progress board, optionally add `title` and `updated_at` to the run, `title` to tasks and criteria, a short `note` to a task (such as its blocker) and `stages` with `grill` and `review` states. The gate ignores these display fields. After each ledger update, refresh the board if one is in use.
+4. Keep each task `state` current: `waiting`, `ready`, `in_progress`, `needs_correction`, `blocked` or `done`. Only `done` satisfies the gate. Record real results only. For the progress board, optionally add `title` and `updated_at` to the run, `title` to tasks and criteria, a short `note` to a task (such as its blocker) and a stable `run_id`. The gate ignores these display fields. After each ledger update, refresh the board if one is in use.
+
+5. Record `grill` (status and reference), `review` (reviewed `head`, reviewer, whether independent, verdict and each finding with severity and status) and `blockers` (reason, owner and status) as they happen. `check-loop` requires a passed review on the current revision, no open blocking finding and no open blocker. Never mark a blocking finding `accepted` to pass.
 
 ## Iterate until the ledger is zero
 
@@ -26,7 +28,7 @@ Run this outer loop until the mandatory exit gate passes:
    - Zero unresolved blocking findings exist in `factory-review`.
    - Zero existing tests were deleted, skipped, or weakened to pass.
 
-When Python is available, run `python3 tools/check.py check-loop <ledger.json>` as a deterministic gate (and wire it into host stop hooks when supported): exit `0` permits advancing or finishing; exit `1` prints the exact remaining tasks or criteria to continue working on; exit `3` halts cleanly on a circuit breaker, `blocked` state, `handoff_emitted` or `authorized_stop`.
+When Python is available, run `scripts/check.py check-loop <ledger.json>` from the `software-factory` skill folder (`tools/check.py` in a source checkout) as a deterministic gate (and wire it into host stop hooks when supported): exit `0` permits advancing or finishing; exit `1` prints the exact remaining tasks or criteria to continue working on; exit `3` halts cleanly on a circuit breaker, `blocked` state, `handoff_emitted` or `authorized_stop`.
 
 ## Bound retries and prevent infinite loops
 

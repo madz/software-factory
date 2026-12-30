@@ -147,17 +147,17 @@ A **skill** is a set of instructions your assistant follows for a specific job. 
 
 ## See progress at a glance
 
-The progress board shows the stage a run has reached, which tasks depend on each other, what is blocked and what still needs proof. Select a task to inspect it, write a review note and copy your notes back to the assistant.
+The progress board shows the stage a run has reached, which tasks depend on each other, what is blocked and what still needs proof. Select a task to inspect it, write a review note and copy your notes back to the assistant. A timeline shows where the time went, and the board marks what changed since your last review.
 
 ![Progress board with stages, a task dependency graph and the details of a task that needs correction.](examples/proof/board.png)
 
-With a checkout of this repository and Python 3.10 or newer, build it from the run record.
+Ask your assistant to show the board, or build it yourself with Python 3.10 or newer. This example uses a Claude Code project install. For Antigravity and Codex, replace `.claude` with `.agents`.
 
 ```sh
-python3 tools/board.py .factory/run.json --watch
+python3 .claude/skills/software-factory/scripts/board.py .factory/run.json --history --watch
 ```
 
-It is one offline HTML file with no server. Without the tool, ask your assistant for progress and it replies with a text table. [Learn about the board](docs/checks.md#see-the-run-as-a-progress-board) · [Download the example](examples/board.html)
+It is one offline HTML file with no server. You can also [print a public summary or list several runs](docs/checks.md#share-a-public-summary). Without Python, ask your assistant for progress and it replies with a text table. [Learn about the board](docs/checks.md#see-the-run-as-a-progress-board) · [Download the example](examples/board.html)
 
 ## How Software Factory works
 
@@ -199,7 +199,7 @@ flowchart TD
 The coordinator keeps iterating until every planned task and approved criterion passes on the latest integrated revision. Transient interruptions allow one retry (max 2 attempts); repeated identical failures trip a 3-stall circuit breaker so a blocked run escalates or hands off cleanly instead of looping forever. Merging waits for all required approvals.
 
 - **Decision-tree grilling (`factory-grill`)** — Before building a mockup (or anytime you want to stress-test a plan), inspects your repo first, runs quick rounds of frontier questions (`Q` with recommended defaults) plus proactive codebase-grounded improvement ideas (`I` with impact/effort), supports fast-track shortcuts (`"accept all defaults"`, `"skip grill"`), and hands an Agreed Decision Brief straight to `factory-design` so nothing is asked twice.
-- **Strict completion loop** — Once approved, planned tasks and criteria are frozen; nothing is quietly dropped or deferred as follow-up. Wire `python3 tools/check.py check-loop .factory/run.json` into host stop hooks for a deterministic exit gate ([details](docs/checks.md#wiring-check-loop-as-a-deterministic-stop-hook)).
+- **Strict completion loop** — Once approved, planned tasks and criteria are frozen; nothing is quietly dropped or deferred as follow-up. Wire `check.py check-loop .factory/run.json` from the skill's `scripts` folder into host stop hooks for a deterministic exit gate ([details](docs/checks.md#wiring-check-loop-as-a-deterministic-stop-hook)).
 - **Live E2E verification (`factory-verify`)** — Runs end-to-end checks interactively in a **real localhost browser or phone emulator/simulator** connected to a local Firebase Emulator, local server or explicitly authorized staging server (rather than relying solely on headless or script-only checks), hard-aborts on production endpoints or live prod credentials, seeds deterministic data, validates real flows plus hard-reload backend persistence and holdout edge cases, and tears down cleanly. Target repos can optionally add a `factory.json` contract ([example](examples/e2e-verify.md)).
 - **Visual HTML proof (`factory-proof`)** — Captures final live E2E screenshots (e.g., verifying a button change), redacts secrets/PII, exports a standalone HTML proof report with inline images ([sample report](examples/proof-report.html)), and shares it in chat and on the linked GitHub issue when tracking is enabled.
 - **Plain-English plans (`factory-plan`)** — Every plan opens with a concise plain-English summary before the technical dependency table.

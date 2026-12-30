@@ -15,7 +15,7 @@ class Packaging(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.assertTrue(Path("tools/package.py").is_file(), "missing package builder")
-        for item in ["tools/package.py", "LICENSE", "SOURCES.md", "NOTICE.md"]:
+        for item in ["tools/package.py", "tools/board.py", "tools/board.html", "tools/check.py", "LICENSE", "SOURCES.md", "NOTICE.md"]:
             out = self.root / item
             out.parent.mkdir(exist_ok=True)
             shutil.copyfile(item, out)
@@ -57,6 +57,10 @@ class Packaging(unittest.TestCase):
                 source = Path(f) if f in mandatory else Path("skills/software-factory") / f
                 self.assertEqual((skill / f).read_text(encoding="utf-8"), source.read_text(encoding="utf-8"))
                 self.assertIn(source.read_text(encoding="utf-8").strip(), guide)
+            for name in ("board.py", "board.html", "check.py"):
+                self.assertEqual((skill / "scripts" / name).read_bytes(), Path("tools", name).read_bytes())
+            self.assertEqual({p.suffix for p in folder.rglob("*") if p.is_file()},
+                             {".md", ".py", ".html", ""})
             for name in names - {"software-factory"}:
                 body = Path("skills", name, "SKILL.md").read_text(encoding="utf-8").split("---\n", 2)[2].strip()
                 target = (folder / name / "SKILL.md" if count == 11

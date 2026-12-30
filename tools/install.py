@@ -22,6 +22,7 @@ PREVIOUS_PACKS = (
      "factory-build", "factory-review", "factory-pr", "factory-merge"),
 )
 ALL_PACK_NAMES = tuple(dict.fromkeys((*PACK, *(n for p in PREVIOUS_PACKS for n in p))))
+SCRIPTS = tuple(f"software-factory/scripts/{name}" for name in ("board.html", "board.py", "check.py"))
 DOWNLOADS = {"chatgpt": "software-factory.zip", "markdown": "software-factory.md"}
 
 
@@ -43,7 +44,8 @@ def unpack(data, stage):
         for member in archive.infolist():
             parts = member.filename.split("/")
             if (parts[0] not in PACK or any(p in ("", ".", "..") or "\\" in p for p in parts)
-                    or not (parts[-1].endswith(".md") or parts[-1] == "LICENSE")):
+                    or not (parts[-1].endswith(".md") or parts[-1] == "LICENSE"
+                            or member.filename in SCRIPTS)):
                 raise ValueError(f"Unexpected file in release archive: {member.filename!r}")
             target = stage.joinpath(*parts)
             target.parent.mkdir(parents=True, exist_ok=True)

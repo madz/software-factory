@@ -9,6 +9,7 @@ ENTRY = "software-factory"
 ROLES = ("factory-grill", "factory-design", "factory-plan", "factory-swarm",
          "factory-build", "factory-verify", "factory-proof", "factory-review",
          "factory-pr", "factory-merge")
+SCRIPTS = ("board.html", "board.py", "check.py")  # Also listed in install.py.
 REFERENCES = {
     "issue tracking procedure": "references/issue-tracking.md",
     "completion loop procedure": "references/completion-loop.md",
@@ -39,6 +40,8 @@ def main():
     shared = {f"{ENTRY}/{name}": text for name, text in legal.items()}
     for path in REFERENCES.values():
         shared[f"{ENTRY}/{path}"] = read(f"skills/{ENTRY}/{path}")
+    for name in SCRIPTS:
+        shared[f"{ENTRY}/scripts/{name}"] = read(f"tools/{name}")
     pack = shared.copy()
     single = shared.copy()
     entry = read(f"skills/{ENTRY}/SKILL.md")

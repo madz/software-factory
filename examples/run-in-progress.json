@@ -6,7 +6,7 @@
   "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd",
   "design": {"revision": "D2", "preview": "invoice.html"},
   "approval": {"revision": "D2", "by": "Example owner", "reference": "Decision 3", "approved": true},
-  "stages": {"grill": "done"},
+  "grill": {"status": "agreed", "reference": "Decision brief 1"},
   "planned_tasks": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"],
   "planned_criteria": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"],
   "assignments": [
@@ -15,7 +15,7 @@
     {"id": "T3", "title": "Show Undo after archive", "wave": 2, "depends_on": ["T1"], "owner": "UI", "paths": ["src/ui/invoice-list.tsx"], "attempt": 2, "state": "done", "note": "First attempt stopped on a timeout. The retry finished."},
     {"id": "T4", "title": "Record restore events in the audit log", "wave": 2, "depends_on": ["T1"], "owner": "Backend", "paths": ["src/api/audit.ts"], "attempt": 1, "state": "needs_correction", "note": "The log entry has no actor. Reopened after review."},
     {"id": "T5", "title": "Offer Retry when a restore fails", "wave": 3, "depends_on": ["T3"], "owner": "UI", "paths": ["src/ui/undo-message.tsx"], "attempt": 1, "state": "in_progress"},
-    {"id": "T6", "title": "Send the archive notice to the finance channel", "wave": 2, "depends_on": ["T1"], "owner": "Integrations", "paths": ["src/notify"], "attempt": 1, "state": "blocked", "note": "Needs a sandbox webhook from the project owner."},
+    {"id": "T6", "title": "Send the archive notice to the finance channel", "wave": 2, "depends_on": ["T1"], "owner": "Integrations", "paths": ["src/notify"], "attempt": 1, "state": "blocked"},
     {"id": "T7", "title": "Keep the archive screen working", "wave": 3, "depends_on": ["T1", "T2"], "owner": "UI", "paths": ["src/ui/archive.tsx"], "attempt": 1, "state": "ready"},
     {"id": "T8", "title": "Run the full flow on the seeded app", "wave": 4, "depends_on": ["T5", "T7", "T4"], "owner": "Test", "paths": ["tests/e2e"], "attempt": 1, "state": "waiting"}
   ],
@@ -27,6 +27,13 @@
     {"id": "C5", "title": "The audit log names the actor", "task": "T4", "result": "failed", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "evidence": "Review finding R2"},
     {"id": "C6", "title": "A failed restore offers Retry", "task": "T5", "result": "not_run", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "evidence": "Not run yet"},
     {"id": "C7", "title": "The archive screen can still restore an invoice", "task": "T7", "result": "not_run", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "evidence": "Not run yet"}
+  ],
+  "review": {"head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "reviewer": "Example reviewer", "independent": true, "verdict": "changes_requested", "findings": [
+    {"id": "R1", "severity": "minor", "status": "resolved", "task": "T3", "summary": "Undo label was cut off at 360 pixels"},
+    {"id": "R2", "severity": "blocking", "status": "open", "task": "T4", "summary": "The audit log entry does not name the actor"}
+  ]},
+  "blockers": [
+    {"id": "B1", "task": "T6", "reason": "Needs a sandbox webhook", "owner": "Project owner", "status": "open"}
   ],
   "loop": {"iteration": 3, "max_iterations": 8, "consecutive_stalls": 1, "max_stalls": 3, "status": "in_progress"}
 }

@@ -26,6 +26,7 @@ jobs:
       - run: python3 tools/check.py check-loop examples/snapshot.json
       - run: python3 tools/board.py examples/snapshot.json -o "$RUNNER_TEMP/complete.html"
       - run: python3 tools/board.py examples/run-in-progress.json -o "$RUNNER_TEMP/active.html"
+      - run: python3 tools/board.py examples/run-in-progress.json --public
       - run: python3 tools/package.py
       - run: sha256sum -c SHA256SUMS
         working-directory: dist
