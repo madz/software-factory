@@ -21,6 +21,12 @@ Follow the [issue tracking procedure](references/issue-tracking.md) at intake an
 
 Only the coordinator posts. At meaningful milestones, blockers, handoffs, PR publication and completion, add concise updates with labeled evidence and the next step. Checkpoint issue and comment writes. Reconcile uncertain results before retries. Keep the same tracker across providers.
 
+## Show progress
+
+Once a run ledger exists, show the user where the run stands at each stage change, blocker and stop. If a checkout with `tools/board.py` and Python are available, run `python3 tools/board.py <ledger.json>` and share the path of the HTML board. Do not install anything or start `--watch` unless the user asks. Otherwise give a compact text table of stage or task, status, owner and what it waits for. The board is a private view of the ledger. It proves nothing and does not replace the completion gate. Never post it publicly unredacted.
+
+Notes copied from the board are user feedback when the user pastes them. Check the revision they name against the current one and answer every item. Route a correction through the repair loop. Return a changed behavior, criterion or scope to `factory-design`. "Looks good" on a task is not approval of a design, promotion or merge.
+
 ## Route the work
 
 Load one role at a time by its exact name. In the full pack open the matching sibling skill folder if the host does not resolve names. In the single skill open the matching reference. In a pasted guide use the corresponding heading. If a required role is missing, obtain its instructions before claiming that stage.

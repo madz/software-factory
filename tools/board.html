@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="software-factory-board">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress board</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg:#f8fafc; --card:#ffffff; --sunken:#f1f5f9; --text:#0f172a; --muted:#526077; --border:#cbd5e1; --edge:#94a3b8;
+    --accent:#1d5fb8; --on-accent:#ffffff;
+    --good:#0aac23; --active:#257de0; --warn:#fbb315; --serious:#f18a59; --bad:#dc3c3d; --quiet:#64748b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0b1220; --card:#131c2e; --sunken:#1c2740; --text:#e8edf5; --muted:#a3b1c6; --border:#33415a; --edge:#64748b;
+      --accent:#8fc1ff; --on-accent:#0b1220; --active:#338ced; --quiet:#94a3b8; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:1360px; margin:0 auto; padding:20px 20px 88px; }
+  h1 { font-size:22px; line-height:1.25; margin:0; text-wrap:balance; overflow-wrap:anywhere; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  h3 { font-size:13px; margin:16px 0 6px; color:var(--muted); font-weight:600; }
+  p { margin:0 0 8px; }
+  code { font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; overflow-wrap:anywhere; }
+  .muted { color:var(--muted); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; min-width:0; }
+  button, input, textarea { font:inherit; color:inherit; }
+  button { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:6px 12px; cursor:pointer; min-height:36px; }
+  button:hover { border-color:var(--accent); }
+  button[aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  button.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.link { border:0; background:none; padding:0; min-height:0; color:var(--accent); text-align:left; text-decoration:underline; text-underline-offset:2px; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  header { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+  .status { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .icon { flex:none; width:16px; height:16px; }
+  .verdict { font-weight:600; font-size:16px; }
+  .facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 28px; margin-bottom:16px; }
+  .fact strong { display:block; font-size:22px; line-height:1.3; font-weight:650; }
+  .meter { height:6px; border-radius:3px; background:var(--sunken); margin-top:6px; overflow:hidden; }
+  .meter span { display:block; height:100%; border-radius:3px; background:var(--accent); }
+
+  .stages { list-style:none; margin:0 0 16px; padding:0; display:flex; border:1px solid var(--border); border-radius:12px; background:var(--card); overflow:hidden; }
+  .stages li { flex:1 1 0; min-width:0; padding:12px; border-left:1px solid var(--border); }
+  .stages li:first-child { border-left:0; }
+  .stages b { display:block; }
+  .stages .status { font-size:13px; white-space:normal; align-items:flex-start; }
+  .stages .icon { margin-top:2px; }
+  .stages .muted { font-size:12px; line-height:1.4; margin-top:4px; overflow-wrap:anywhere; }
+
+  .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tools input { flex:1 1 180px; max-width:280px; min-height:36px; padding:6px 10px; border:1px solid var(--border); border-radius:8px; background:var(--card); }
+  .group { display:flex; flex-wrap:wrap; gap:6px; }
+  .group .status { font-size:13px; padding:4px 10px; }
+  .views { margin-left:auto; }
+  .main { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; align-items:start; }
+  .panel { position:sticky; top:16px; max-height:calc(100vh - 100px); overflow:auto; }
+  .scroll { overflow:auto; }
+
+  svg.graph { display:block; }
+  .node { cursor:pointer; }
+  .node rect.box { fill:var(--card); stroke:var(--border); stroke-width:1.5; }
+  .node:hover rect.box { stroke:var(--accent); }
+  .node.selected rect.box { stroke:var(--accent); stroke-width:3; }
+  .node.unassigned rect.box { stroke-dasharray:5 4; }
+  .node:focus { outline:none; }
+  .node:focus-visible rect.box { stroke:var(--accent); stroke-width:4; }
+  .node text { fill:var(--text); font-size:13px; }
+  .node text.id { font-weight:650; }
+  .node text.small, text.wave { fill:var(--muted); font-size:12px; }
+  .edge { fill:none; stroke:var(--edge); stroke-width:1.5; }
+  .edge.on { stroke:var(--accent); stroke-width:2.5; }
+  .dim { opacity:.35; }
+
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; vertical-align:top; padding:9px 8px; border-bottom:1px solid var(--border); }
+  th { font-size:13px; color:var(--muted); font-weight:600; }
+  tr.selected td { background:var(--sunken); }
+  dl { display:grid; grid-template-columns:92px minmax(0,1fr); gap:6px 10px; margin:12px 0 0; font-size:14px; }
+  dt { color:var(--muted); } dd { margin:0; overflow-wrap:anywhere; }
+  ul.plain { list-style:none; padding:0; margin:0; }
+  ul.plain li { padding:8px 0; border-top:1px solid var(--border); font-size:14px; overflow-wrap:anywhere; }
+  ul.plain li:first-child { border-top:0; }
+  .notice { background:var(--sunken); border-radius:8px; padding:8px 10px; font-size:14px; margin-top:12px; overflow-wrap:anywhere; }
+  .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  textarea { width:100%; min-height:76px; margin-top:8px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--bg); resize:vertical; }
+  .review { border-top:1px solid var(--border); margin-top:16px; }
+
+  .bar { position:fixed; inset:auto 0 0 0; background:var(--card); border-top:1px solid var(--border); padding:10px 20px; }
+  .bar > div { max-width:1320px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+  .bar .muted { flex:1 1 220px; }
+  dialog { border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--text); width:min(640px,calc(100vw - 32px)); }
+  dialog textarea { min-height:260px; }
+  .hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+  @media (max-width:1080px) {
+    .main { grid-template-columns:minmax(0,1fr); }
+    .panel { position:static; max-height:none; scroll-margin-top:12px; }
+    .stages { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px; background:var(--border); }
+    .stages li { border:0; background:var(--card); }
+  }
+  @media (max-width:640px) {
+    .wrap { padding:14px 12px 150px; }
+    .facts { grid-template-columns:1fr 1fr; }
+    .stages { grid-template-columns:1fr; }
+    .stages li { display:grid; grid-template-columns:72px 1fr; padding:8px 12px; }
+    .stages .muted { grid-column:2; margin:0; }
+    .views { margin-left:0; }
+    .bar { padding:10px 12px; }
+    table, tbody, tr, td { display:block; } thead { display:none; }
+    tr { border-bottom:1px solid var(--border); padding:8px 0; } td { border:0; padding:3px 8px; }
+    td[data-label]::before { content:attr(data-label) ": "; color:var(--muted); font-size:13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><noscript>Turn on JavaScript to see this board.</noscript></div>
+<script type="application/json" id="run-data">__BOARD_DATA__</script>
+<script>
+"use strict";
+const run = JSON.parse(document.getElementById("run-data").textContent);
+// All run text reaches the page through text nodes, never as markup.
+const STATUS = {
+  done:["Done","good","check"], passed:["Passed","good","check"], complete:["Loop complete","good","check"],
+  in_progress:["In progress","active","half"], ready:["Ready","active","ring"], waiting:["Waiting","quiet","dots"],
+  blocked:["Blocked","bad","cross"], failed:["Failed","bad","cross"], halted:["Halted","bad","cross"],
+  needs_correction:["Needs correction","serious","bang"], stale:["Out of date","warn","bang"],
+  unverified:["Not verified","quiet","ring"], not_assigned:["Not assigned","quiet","dash"],
+  not_recorded:["Not recorded","quiet","dash"], out_of_scope:["Not in scope","quiet","dash"], unknown:["Unknown state","warn","ask"]
+};
+const VERDICTS = { looks_good:"Looks good", question:"Question", change:"Change request" };
+const NS = "http://www.w3.org/2000/svg";
+
+function fill(node, attrs, kids) {
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  node.append(...kids.flat().filter(kid => kid !== null && kid !== undefined && kid !== false && kid !== ""));
+  return node;
+}
+const h = (tag, attrs, ...kids) => fill(document.createElement(tag), attrs, kids);
+const s = (tag, attrs, ...kids) => fill(document.createElementNS(NS, tag), attrs, kids);
+
+function icon(status, attrs) {
+  const [, tone, shape] = STATUS[status];
+  const ink = tone === "warn" || tone === "serious" ? "#1b1200" : "#ffffff";
+  const color = `var(--${tone})`;
+  const line = d => s("path", { d, fill:"none", stroke:ink, "stroke-width":2, "stroke-linecap":"round", "stroke-linejoin":"round" });
+  const disc = s("circle", { cx:8, cy:8, r:8, fill:color });
+  const ring = s("circle", { cx:8, cy:8, r:6.75, fill:"none", stroke:color, "stroke-width":2.5 });
+  const shapes = {
+    check:() => [disc, line("M4.5 8.3 7 10.8 11.5 5.6")], cross:() => [disc, line("M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4")],
+    bang:() => [disc, line("M8 4v4.6M8 11.8v.1")], ask:() => [disc, line("M6 6.2a2 2 0 1 1 2.9 1.8c-.7.4-.9.7-.9 1.3M8 12v.1")],
+    half:() => [ring, s("path", { d:"M8 3.5a4.5 4.5 0 0 1 0 9z", fill:color })], ring:() => [ring],
+    dots:() => [ring, s("path", { d:"M5.3 8h.1M8 8h.1M10.7 8h.1", stroke:color, "stroke-width":2, "stroke-linecap":"round" })],
+    dash:() => [ring, s("path", { d:"M5.5 8h5", stroke:color, "stroke-width":2, "stroke-linecap":"round" })]
+  };
+  return s("svg", { class:"icon", viewBox:"0 0 16 16", width:16, height:16, "aria-hidden":"true", ...attrs }, shapes[shape]());
+}
+const label = item => item.status === "unknown" && item.state ? `State: ${item.state}` : STATUS[item.status][0];
+const badge = item => h("span", { class:"status" }, icon(item.status), label(item));
+const short = sha => sha ? sha.slice(0, 7) : "not recorded";
+const clip = (value, max) => value.length > max ? value.slice(0, max - 1).trimEnd() + "…" : value;
+
+const tasks = new Map(run.tasks.map(task => [task.id, task]));
+const criteriaOf = id => run.criteria.filter(item => item.task === id);
+const children = new Map(run.tasks.map(task => [task.id, []]));
+for (const task of run.tasks) for (const dep of task.depends_on) if (children.has(dep)) children.get(dep).push(task.id);
+
+// Storage can be unavailable for local files. The board still works for the visit.
+const KEY = `factory-board:${location.pathname}:${run.title}:${run.base}`;
+let state = { selected:null, view:innerWidth < 700 ? "list" : "graph", statuses:[], query:"", paused:false, reviews:{} };
+try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* keep defaults */ }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* visit only */ } }
+if (!tasks.has(state.selected)) state.selected = null;
+state.statuses = state.statuses.filter(status => run.tasks.some(task => task.status === status));
+
+function matches(task) {
+  if (state.statuses.length && !state.statuses.includes(task.status)) return false;
+  const query = state.query.trim().toLowerCase();
+  const words = [task.id, task.title, task.owner, task.note, ...task.paths, ...criteriaOf(task.id).flatMap(c => [c.id, c.title])];
+  return !query || words.join("\n").toLowerCase().includes(query);
+}
+function related(id) {
+  const found = new Set([id]);
+  const walk = (start, next) => { const queue = [start]; const seen = new Set(queue);
+    while (queue.length) for (const other of next(queue.pop())) if (tasks.has(other) && !seen.has(other)) { seen.add(other); found.add(other); queue.push(other); } };
+  walk(id, key => tasks.get(key).depends_on); walk(id, key => children.get(key));
+  return found;
+}
+const reviewCount = () => Object.values(state.reviews).filter(note => note.verdict || note.text.trim()).length;
+
+const regions = { controls:h("div", { class:"tools" }), work:h("section", { class:"card", "aria-label":"Tasks" }),
+  panel:h("aside", { class:"card panel", "aria-label":"Details" }), bar:h("div") };
+const announcer = h("div", { class:"hidden", role:"status" });
+function redraw() {
+  const active = document.activeElement?.getAttribute?.("data-key");
+  const scroller = regions.work.querySelector(".scroll");
+  const left = scroller?.scrollLeft || 0;
+  drawControls(); drawWork(); drawPanel(); drawBar(); save();
+  const next = regions.work.querySelector(".scroll"); if (next) next.scrollLeft = left;
+  if (active) focusKey(active);
+}
+function focusKey(key) { [...document.querySelectorAll("[data-key]")].find(node => node.dataset.key === key)?.focus({ preventScroll:true }); }
+function select(id, reveal) {
+  state.selected = id; redraw();
+  if (id && reveal && matchMedia("(max-width:1080px)").matches) regions.panel.scrollIntoView({ block:"start" });
+  announcer.textContent = id ? `${id} selected` : "Run overview shown";
+}
+
+function drawHeader() {
+  const done = run.tasks.filter(task => task.status === "done").length;
+  const passed = run.criteria.filter(item => item.status === "passed").length;
+  const { iteration, max_iterations:maxLoop, consecutive_stalls:stalls, max_stalls:maxStalls } = run.loop;
+  const fact = (name, value, max) => h("div", { class:"fact" }, h("span", { class:"muted" }, name),
+    h("strong", {}, max ? `${value ?? "?"} of ${max}` : "Not recorded"),
+    h("div", { class:"meter", "aria-hidden":"true" }, h("span", { style:`width:${max ? Math.min(100, 100 * (value || 0) / max) : 0}%` })));
+  const when = run.updated && !isNaN(Date.parse(run.updated)) ? new Date(run.updated).toLocaleString([], { dateStyle:"medium", timeStyle:"short" }) : run.updated;
+  return [
+    h("header", {}, h("div", {}, h("h1", {}, run.title),
+        h("div", { class:"muted" }, "Scope: ", run.scope || "not recorded", " · Revision ", h("code", { title:run.head }, short(run.head)), " · Updated ", when || "not recorded")),
+      h("div", {}, h("div", { class:"status verdict" }, icon(run.verdict), STATUS[run.verdict][0]),
+        h("div", { class:"muted" }, "Private run record. Redact before you share."))),
+    h("section", { class:"facts", "aria-label":"Summary" }, fact("Tasks done", done, run.tasks.length), fact("Criteria passed", passed, run.criteria.length),
+      fact("Loop iteration", iteration, maxLoop), fact("Stalls in a row", stalls, maxStalls)),
+    h("ol", { class:"stages", "aria-label":"Stages" }, run.stages.map(stage => h("li", {},
+      h("b", {}, stage.name === "pr" ? "PR" : stage.name[0].toUpperCase() + stage.name.slice(1)), badge(stage), stage.note && h("div", { class:"muted" }, stage.note))))
+  ];
+}
+
+const search = h("input", { type:"search", placeholder:"Search tasks", "aria-label":"Search tasks, owners, files and criteria", value:state.query,
+  oninput:event => { state.query = event.target.value; drawWork(); save(); } });
+const filterBox = h("div", { class:"group", role:"group", "aria-label":"Filter by status" });
+const viewBox = h("div", { class:"group views", role:"group", "aria-label":"View" });
+regions.controls.append(search, filterBox, viewBox);
+function drawControls() {
+  const present = Object.keys(STATUS).filter(status => run.tasks.some(task => task.status === status));
+  filterBox.replaceChildren(...present.map(status => h("button", { class:"status", "data-key":`filter:${status}`, "aria-pressed":String(state.statuses.includes(status)),
+    onclick:() => { state.statuses = state.statuses.includes(status) ? state.statuses.filter(item => item !== status) : [...state.statuses, status]; redraw(); } },
+    icon(status), `${STATUS[status][0]} ${run.tasks.filter(task => task.status === status).length}`)));
+  viewBox.replaceChildren(...[["graph", "Graph"], ["list", "List"], ["criteria", "Criteria"]].map(([view, name]) => h("button", { "data-key":`view:${view}`, "aria-pressed":String(state.view === view),
+    onclick:() => { state.view = view; redraw(); } }, name)));
+}
+
+function drawWork() {
+  const shown = run.tasks.filter(matches);
+  const views = { graph:drawGraph, list:drawList, criteria:drawCriteria };
+  const empty = !run.tasks.length && state.view !== "criteria" ? "No tasks recorded yet. They appear here when the plan is in the run record."
+    : !shown.length && state.view !== "criteria" ? "No task matches these filters." : null;
+  regions.work.replaceChildren(empty ? h("p", { class:"muted" }, empty) : (views[state.view] || drawGraph)(new Set(shown.map(task => task.id))));
+}
+
+function titleLines(title) {
+  const max = 24, words = title.split(/\s+/);
+  let first = "";
+  while (words.length && (first ? `${first} ${words[0]}` : words[0]).length <= max) first = first ? `${first} ${words.shift()}` : words.shift();
+  if (!first) return [clip(title, max)];
+  return words.length ? [first, clip(words.join(" "), max)] : [first];
+}
+function drawGraph(shown) {
+  const W = 184, H = 100, GX = 40, GY = 20, TOP = 30, PAD = 6;
+  const waves = [...new Set(run.tasks.filter(task => task.wave > 0).map(task => task.wave))].sort((a, b) => a - b);
+  const place = new Map();
+  let rows = 0;
+  waves.forEach((wave, column) => {
+    const members = run.tasks.filter(task => task.wave === wave);
+    const rank = task => { const ys = task.depends_on.filter(dep => place.has(dep)).map(dep => place.get(dep).y); return ys.length ? ys.reduce((a, b) => a + b) / ys.length : Infinity; };
+    members.map(task => [task, rank(task)]).sort((a, b) => a[1] === b[1] ? 0 : a[1] - b[1])
+      .forEach(([task], row) => place.set(task.id, { x:PAD + column * (W + GX), y:TOP + row * (H + GY) }));
+    rows = Math.max(rows, members.length);
+  });
+  // Tasks without a wave go below the waves, so they never hide past the right edge.
+  const loose = run.tasks.filter(task => !(task.wave > 0)), columns = Math.max(waves.length, Math.min(loose.length, 4));
+  const looseTop = rows ? TOP + rows * (H + GY) + 10 : 0;
+  loose.forEach((task, i) => place.set(task.id, { x:PAD + (i % columns) * (W + GX), y:looseTop + TOP + Math.floor(i / columns) * (H + GY) }));
+  const width = columns * (W + GX) - GX + 2 * PAD;
+  const height = (loose.length ? looseTop + TOP + Math.ceil(loose.length / columns) * (H + GY) : TOP + rows * (H + GY)) - GY + PAD;
+  const near = state.selected ? related(state.selected) : null;
+  const svg = s("svg", { class:"graph", width, height, viewBox:`0 0 ${width} ${height}`, role:"group", "aria-label":"Task dependency graph" },
+    s("defs", {}, [["arrow", "--edge"], ["arrow-on", "--accent"]].map(([id, color]) => s("marker", { id, viewBox:"0 0 8 8", refX:7, refY:4, markerWidth:8, markerHeight:8, markerUnits:"userSpaceOnUse", orient:"auto" }, s("path", { d:"M0 0 8 4 0 8z", fill:`var(${color})` })))));
+  waves.forEach((wave, column) => svg.append(s("text", { class:"wave", x:PAD + column * (W + GX), y:16 }, `Wave ${wave}`)));
+  if (loose.length) svg.append(s("text", { class:"wave", x:PAD, y:looseTop + 16 }, "No wave assigned"));
+  for (const task of run.tasks) for (const dep of task.depends_on) {
+    if (!place.has(dep)) continue;
+    const from = place.get(dep), to = place.get(task.id);
+    const x1 = from.x + W, y1 = from.y + H / 2, x2 = to.x - 2, y2 = to.y + H / 2, bend = GX / 2;
+    const on = near && near.has(dep) && near.has(task.id);
+    // Long links run through the gap below a row, so no card hides them.
+    const lane = to.y >= from.y ? to.y - GY / 2 : to.y + H + GY / 2;
+    const long = x2 - x1 > GX + 4;
+    const path = long ? `M${x1} ${y1}C${x1 + bend} ${y1} ${x1 + bend / 2} ${lane} ${x1 + GX} ${lane}H${x2 - GX}C${x2 - bend / 2} ${lane} ${x2 - bend} ${y2} ${x2} ${y2}`
+      : `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`;
+    svg.append(s("path", { class:`edge${on ? " on" : near || !shown.has(dep) || !shown.has(task.id) ? " dim" : ""}`, d:path, "marker-end":`url(#${on ? "arrow-on" : "arrow"})` }));
+  }
+  for (const task of run.tasks) {
+    const { x, y } = place.get(task.id), own = criteriaOf(task.id), chosen = state.selected === task.id;
+    const note = state.reviews[task.id];
+    const choose = () => select(chosen ? null : task.id, true);
+    const dim = !shown.has(task.id) || (near && !near.has(task.id));
+    const summary = own.length ? `${own.filter(item => item.status === "passed").length}/${own.length} passed` : "No criteria";
+    svg.append(s("g", { class:`node${chosen ? " selected" : ""}${dim ? " dim" : ""}${task.status === "not_assigned" ? " unassigned" : ""}`, transform:`translate(${x} ${y})`, tabindex:0, role:"button",
+        "data-key":`task:${task.id}`, "aria-pressed":String(chosen), "aria-label":`${task.id} ${task.title}. ${label(task)}. ${summary}.`, onclick:choose,
+        onkeydown:event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose(); } } },
+      s("title", {}, `${task.id} ${task.title}`), s("rect", { class:"box", width:W, height:H, rx:10 }),
+      icon(task.status, { x:12, y:12 }), s("text", { class:"id", x:36, y:25 }, clip(task.id, 14)),
+      s("text", { class:"small", x:W - 12, y:25, "text-anchor":"end" }, clip(label(task), 18)),
+      titleLines(task.title || "No title recorded").map((line, i) => s("text", { x:12, y:47 + i * 17 }, line)),
+      s("text", { class:"small", x:12, y:88 }, clip(task.owner || "No owner", 11)),
+      s("text", { class:"small", x:W - 12, y:88, "text-anchor":"end" }, summary + (note && (note.verdict || note.text.trim()) ? " ✎" : ""))));
+  }
+  const hint = h("p", { class:"muted", hidden:true }, "Scroll sideways to see all waves.");
+  const scroller = h("div", { class:"scroll" }, svg);
+  requestAnimationFrame(() => { hint.hidden = scroller.scrollWidth <= scroller.clientWidth; });
+  return h("div", {}, hint, scroller);
+}
+
+function drawList(shown) {
+  return h("table", {}, h("thead", {}, h("tr", {}, ["Task", "Status", "Wave", "Owner", "Depends on", "Criteria"].map(name => h("th", { scope:"col" }, name)))),
+    h("tbody", {}, run.tasks.filter(task => shown.has(task.id)).map(task => { const own = criteriaOf(task.id);
+      return h("tr", { class:state.selected === task.id && "selected" },
+        h("td", {}, taskLink(task.id, "list")), h("td", {}, badge(task)), h("td", { "data-label":"Wave" }, task.wave > 0 ? String(task.wave) : "None"),
+        h("td", { "data-label":"Owner" }, task.owner || "None"), h("td", { "data-label":"Depends on" }, task.depends_on.join(", ") || "None"),
+        h("td", { "data-label":"Criteria passed" }, `${own.filter(item => item.status === "passed").length} of ${own.length}`)); })));
+}
+function drawCriteria() {
+  if (!run.criteria.length) return h("p", { class:"muted" }, "No criteria recorded yet.");
+  return h("div", {}, h("p", { class:"muted" }, "All approved criteria. Task filters do not apply here."),
+    h("table", {}, h("thead", {}, h("tr", {}, ["Criterion", "Status", "Task", "Evidence"].map(name => h("th", { scope:"col" }, name)))),
+    h("tbody", {}, run.criteria.map(item => h("tr", {}, h("td", {}, h("b", {}, item.id), " ", item.title), h("td", {}, badge(item)),
+      h("td", { "data-label":"Task" }, tasks.has(item.task) ? taskLink(item.task, "criteria", item.id, true) : item.task || "Not recorded"), h("td", { "data-label":"Evidence" }, item.evidence || "Not recorded"))))));
+}
+function taskLink(id, place, extra = "", brief = false) {
+  const task = tasks.get(id);
+  return h("button", { class:"link", "data-key":`${place}:${extra}:${id}`, onclick:() => select(id, true) }, h("b", {}, id), !brief && task.title ? ` ${task.title}` : "");
+}
+
+function drawPanel() {
+  const task = tasks.get(state.selected);
+  regions.panel.replaceChildren(...(task ? taskDetails(task) : overview()));
+}
+function overview() {
+  const next = ["blocked", "needs_correction", "unknown", "in_progress", "ready", "not_assigned"].flatMap(status => run.tasks.filter(task => task.status === status));
+  const messages = [...run.halts, ...run.reasons];
+  return [
+    h("h2", {}, "Needs attention"),
+    next.length ? h("ul", { class:"plain" }, next.map(task => h("li", {}, badge(task), h("br"), taskLink(task.id, "next"), task.note && h("div", { class:"muted" }, task.note))))
+      : h("p", { class:"muted" }, run.tasks.length ? "No open tasks." : "No tasks recorded."),
+    h("details", { open:run.halts.length > 0 || !next.length },
+      h("summary", {}, messages.length ? `Completion check: ${messages.length} open` : "Completion check: consistent"),
+      messages.length ? h("ul", { class:"plain" }, messages.map(message => h("li", {}, message)))
+        : h("p", { class:"muted" }, "The record agrees with itself. Check live facts and authority before a merge."))
+  ];
+}
+function taskDetails(task) {
+  const own = criteriaOf(task.id), row = (name, value) => [h("dt", {}, name), h("dd", {}, value)];
+  const links = (ids, place) => ids.length ? ids.flatMap((id, i) => [i ? ", " : "", tasks.has(id) ? taskLink(id, place, "", true) : `${id} (not in the record)`]).filter(Boolean) : ["None"];
+  const review = state.reviews[task.id] || { verdict:"", text:"" };
+  const update = change => { state.reviews[task.id] = { ...(state.reviews[task.id] || { verdict:"", text:"" }), ...change, head:run.head };
+    const now = state.reviews[task.id]; if (!now.verdict && !now.text.trim()) delete state.reviews[task.id]; };
+  return [
+    h("div", { class:"top" }, h("h2", {}, `${task.id} ${task.title}`), h("button", { "data-key":"close", onclick:() => select(null) }, "Close")),
+    badge(task),
+    task.note && h("div", { class:"notice" }, task.note),
+    task.unmet.length > 0 && h("div", { class:"notice" }, `Waiting for ${task.unmet.join(", ")}.`),
+    !task.planned && h("div", { class:"notice" }, "This task is not in the approved plan."),
+    h("dl", {}, row("Owner", task.owner || "Not recorded"), row("Attempt", task.attempt ? `${task.attempt} of 2` : "Not recorded"),
+      h("dt", {}, "Depends on"), h("dd", {}, links(task.depends_on, "dep")), h("dt", {}, "Unblocks"), h("dd", {}, links(children.get(task.id), "child")),
+      h("dt", {}, "Files"), h("dd", {}, task.paths.length ? task.paths.flatMap((path, i) => [i ? h("br") : "", h("code", {}, path)]).filter(Boolean) : "Not recorded")),
+    h("h3", {}, "Criteria"),
+    own.length ? h("ul", { class:"plain" }, own.map(item => h("li", {}, badge(item), h("div", {}, h("b", {}, item.id), " ", item.title),
+      item.evidence && h("div", { class:"muted" }, `Evidence: ${item.evidence}`),
+      item.status === "stale" && h("div", { class:"muted" }, `Tested on ${short(item.head)}. The run is now on ${short(run.head)}.`)))) : h("p", { class:"muted" }, "No criteria are linked to this task."),
+    h("div", { class:"review" }, h("h3", {}, "Your review"),
+      h("div", { class:"group", role:"group", "aria-label":"Review result" }, Object.entries(VERDICTS).map(([key, name]) => h("button", { "data-key":`verdict:${key}`, "aria-pressed":String(review.verdict === key),
+        onclick:() => { update({ verdict:review.verdict === key ? "" : key }); redraw(); } }, name))),
+      h("textarea", { "data-key":"note", "aria-label":`Note for ${task.id}`, placeholder:"Write a note for the assistant", oninput:event => { update({ text:event.target.value }); drawBar(); save(); } }, review.text),
+      review.head && review.head !== run.head && h("p", { class:"muted" }, `Written for revision ${short(review.head)}. The run has changed since then.`))
+  ].filter(Boolean);
+}
+
+function reviewMessage() {
+  const lines = [`Software Factory review: ${run.title}`, `Run revision: ${run.head || "not recorded"}`, ""];
+  const known = run.tasks.map(task => task.id);
+  for (const id of [...known, ...Object.keys(state.reviews).filter(key => !tasks.has(key))]) {
+    const note = state.reviews[id];
+    if (!note || (!note.verdict && !note.text.trim())) continue;
+    const old = note.head !== run.head ? ` (written for ${short(note.head)})` : "";
+    lines.push(`- ${id}${tasks.get(id)?.title ? ` ${tasks.get(id).title}` : ""}: ${VERDICTS[note.verdict] || "Note"}${old}`);
+    if (note.text.trim()) lines.push(...note.text.trim().split("\n").map(line => `    ${line}`));
+  }
+  return [...lines, "", "This is feedback. It does not approve a design, a scope change or a merge."].join("\n");
+}
+const fallback = h("dialog", { "aria-label":"Copy your review" });
+async function copyReview() {
+  const message = reviewMessage();
+  try { await navigator.clipboard.writeText(message); regions.bar.querySelector(".muted").textContent = announcer.textContent = "Review copied. Paste it to your assistant."; }
+  catch {
+    const box = h("textarea", { readonly:true, "aria-label":"Review text" }, message);
+    fallback.replaceChildren(h("p", {}, "The browser blocked the clipboard. Copy this text."), box, h("button", { onclick:() => fallback.close() }, "Close"));
+    fallback.showModal(); box.select();
+  }
+}
+let confirmClear = false;
+function drawBar() {
+  const count = reviewCount();
+  regions.bar.replaceChildren(
+    h("span", { class:"muted" }, count ? `${count} review ${count === 1 ? "note" : "notes"}. Notes stay in this browser and are not an approval.` : "Select a task to add a review note."),
+    ...(run.live ? [h("button", { "data-key":"pause", "aria-pressed":String(state.paused), onclick:() => { state.paused = !state.paused; redraw(); } }, state.paused ? "Refresh is paused" : "Pause refresh")] : []),
+    h("button", { "data-key":"clear", disabled:!count, onclick:event => {
+        if (!confirmClear) { confirmClear = true; event.target.textContent = "Clear all notes?"; return; }
+        confirmClear = false; state.reviews = {}; redraw();
+      }, onblur:event => { confirmClear = false; event.target.textContent = "Clear notes"; } }, "Clear notes"),
+    h("button", { class:"primary", "data-key":"copy", disabled:!count, onclick:copyReview }, "Copy review"));
+}
+
+document.title = `${run.title} · Progress board`;
+document.getElementById("app").replaceChildren(...drawHeader(), regions.controls, h("div", { class:"main" }, regions.work, regions.panel), announcer, fallback);
+document.body.append(h("div", { class:"bar" }, regions.bar));
+redraw();
+document.addEventListener("keydown", event => { if (event.key === "Escape" && !fallback.open && state.selected && event.target.tagName !== "INPUT") { const id = state.selected; select(null); focusKey(`task:${id}`); } });
+
+// Watch mode rewrites this file. A local page cannot fetch it, so it reloads itself.
+if (run.live) {
+  let focus = null;
+  try { focus = sessionStorage.getItem(`${KEY}:focus`); sessionStorage.removeItem(`${KEY}:focus`); } catch { /* optional */ }
+  if (focus) focusKey(focus);
+  setInterval(() => {
+    const field = ["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName);
+    if (state.paused || field || confirmClear || fallback.open || document.hidden || String(getSelection())) return;
+    try { sessionStorage.setItem(`${KEY}:focus`, document.activeElement?.getAttribute?.("data-key") || ""); } catch { /* optional */ }
+    location.reload();
+  }, 5000);
+}
+</script>
+</body>
+</html>

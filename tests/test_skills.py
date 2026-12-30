@@ -25,7 +25,7 @@ class Skills(unittest.TestCase):
         for name in ("factory-swarm", "factory-build", "factory-verify", "factory-proof", "factory-review"):
             with self.subTest(name=name):
                 self.manifest(name)
-        for name in ("invoice", "job", "proof-report"):
+        for name in ("invoice", "job", "proof-report", "board"):
             path = Path("examples", name + ".html")
             self.assertTrue(path.is_file(), str(path))
             self.assertNotRegex(path.read_text(encoding="utf8"), r'(src|href)="https?://')

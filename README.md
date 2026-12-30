@@ -145,6 +145,20 @@ A **skill** is a set of instructions your assistant follows for a specific job. 
 
 **Example** — For the invoice request above, you try **Undo** in the preview first. After you approve it, the assistant explains the plan in plain terms, builds the change, boots the app against a seeded local backend, captures final live screenshot proof into a self-contained [HTML proof report](examples/proof-report.html), and shares it in chat and on the issue. [See an E2E verification example](examples/e2e-verify.md).
 
+## See progress at a glance
+
+The progress board shows the stage a run has reached, which tasks depend on each other, what is blocked and what still needs proof. Select a task to inspect it, write a review note and copy your notes back to the assistant.
+
+![Progress board with stages, a task dependency graph and the details of a task that needs correction.](examples/proof/board.png)
+
+With a checkout of this repository and Python 3.10 or newer, build it from the run record.
+
+```sh
+python3 tools/board.py .factory/run.json --watch
+```
+
+It is one offline HTML file with no server. Without the tool, ask your assistant for progress and it replies with a text table. [Learn about the board](docs/checks.md#see-the-run-as-a-progress-board) · [Download the example](examples/board.html)
+
 ## How Software Factory works
 
 <a name="how-issue-tracking-works"></a>

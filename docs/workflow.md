@@ -87,6 +87,8 @@ When the tool allows model selection, the coordinator matches each task to an av
 
 If a helper goes quiet, the coordinator checks whether it is still editing before assigning its files again. It can retry a temporary interruption once after the first attempt stops. A failed test, conflicting edit or missing permission needs investigation. Changing assistants does not reset the retry count.
 
+To see the whole run at once, ask for the [progress board](checks.md#see-the-run-as-a-progress-board). It draws the tasks and their dependencies, and lets you write notes on a task and copy them back to the assistant.
+
 ## 5. Build and unit-test each slice
 
 For a bug, the assistant first tries to reproduce it. When practical, it writes a test that fails for the expected reason, makes the smallest relevant change and runs that test again without weakening or deleting existing assertions. It checks nearby behavior, static checks and the project build, cycling through every wave of the locked plan until all planned tasks are done.
