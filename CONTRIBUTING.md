@@ -1,7 +1,7 @@
 # Contributing
 
 1. Start a branch from the current default. Describe the user outcome and a failing example. Use synthetic inputs. Keep live checkpoints, credentials and private screenshots outside the repository.
-2. Change one canonical skill in `skills/` where possible. Keep host commands in `docs/providers.md`. Update the role list and packager explicitly for new reference files. Do not commit generated release files.
+2. Change one canonical skill in `skills/` where possible. Keep host commands in `docs/providers.md`. Update the role list and packager explicitly for new reference files. For a new packaged script, also update the exact list in `tools/install.py`. Do not commit generated release files.
 3. Add a failing test for executable behavior or a reproducible [scenario](tests/scenarios.md) for workflow behavior. [Run the checks](docs/verification.md#reproduce-the-checks) and exercise the affected examples. Compare the packaged editions in clean folders.
 4. Explain any change in approvals, retry rules, privacy or merge behavior. Include evidence, remaining limitations and how to undo the change. Distinguish simulated results from live testing.
 5. Cite external sources, inspected revision or date, license and changes in [SOURCES.md](SOURCES.md). Preserve required notices. Use original instructions when possible. For [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) material, review redistribution requirements including change notices and applicable NOTICE files. If reuse rights are unclear, link only.

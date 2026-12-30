@@ -59,6 +59,8 @@ Before posting, refresh the issue and read new comments. If they change the requ
 <!-- software-factory:update:TASK_KEY:EVENT_KEY -->
 ```
 
+For a status overview, `scripts/board.py <ledger.json> --public` prints a stage table and a Mermaid task diagram without titles, owners, paths or evidence. Read it, then include it in the milestone comment. It adds to the evidence above and does not replace it.
+
 Use a new event key for a distinct result, including a retest. Reuse the original key on retry. Record the intended update before sending. Replace TASK_KEY and EVENT_KEY with the actual keys in the hidden markers. Skip an event already confirmed on the issue. Prefer links to the reviewed commit, PR, CI job, approved mockup, screenshots or safe logs that the issue audience can access. Verify each link. If no safe artifact exists, give a short reproducible observation or state what remains unverified. Never post local paths, sensitive captures, secrets or private transcripts. Do not make an artifact public just to link it.
 
 With a verified issue number, an example is `gh issue comment 42 --repo OWNER/REPO --body-file update.md`. Read back the posted comment and record its URL, event key, evidence and state. Preserve human comments and edits. If posting fails, save the pending update, disclose the gap and continue safe work. A time-critical handoff takes priority over a comment.

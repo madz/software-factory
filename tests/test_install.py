@@ -18,7 +18,7 @@ class Installer(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         root = Path(cls.tmp.name)
-        for path in ("tools/package.py", "LICENSE", "NOTICE.md", "SOURCES.md"):
+        for path in ("tools/package.py", "tools/board.py", "tools/board.html", "tools/check.py", "LICENSE", "NOTICE.md", "SOURCES.md"):
             (root / path).parent.mkdir(exist_ok=True)
             shutil.copyfile(path, root / path)
         shutil.copytree("skills", root / "skills")
@@ -57,6 +57,33 @@ class Installer(unittest.TestCase):
         self.assertEqual((backup / "factory-pr/SKILL.md").read_text(), "local customization")
         self.assertTrue(unrelated.is_dir())
         self.assertFalse((backup / "mine").exists())
+
+    def test_installed_board_runs_and_leaves_the_pack_unchanged(self):
+        install.main(["claude-code"])
+        dest = self.project / ".claude/skills"
+        before = install.contents(dest)
+        run = self.project / "run.json"
+        shutil.copyfile("examples/snapshot.json", run)
+        scripts = dest / "software-factory/scripts"
+        for command in (["board.py", "run.json", "--history"], ["check.py", "check-loop", "run.json"]):
+            subprocess.run([sys.executable, str(scripts / command[0]), *command[1:]],
+                           cwd=self.project, check=True, stdout=subprocess.PIPE)
+        self.assertTrue((self.project / "run.board.html").is_file())
+        self.assertTrue((self.project / "run.events.jsonl").is_file())
+        self.assertEqual(install.contents(dest), before)
+        install.main(["claude-code"])
+        self.assertFalse(self.backups.exists(), "an unchanged pack must count as up to date")
+
+    def test_only_the_named_scripts_are_accepted(self):
+        for name in ("software-factory/scripts/other.py", "software-factory/board.py",
+                     "factory-plan/scripts/board.py", "software-factory/scripts/x/board.py"):
+            data = io.BytesIO((self.dist / "software-factory-pack.zip").read_bytes())
+            with zipfile.ZipFile(data, "a") as bundle:
+                bundle.writestr(name, "print()")
+            with self.subTest(name=name), patch.object(install, "download", return_value=data.getvalue()):
+                with self.assertRaises(ValueError):
+                    install.main(["codex"])
+                self.assertFalse((self.dest / "software-factory").exists())
 
     def test_destinations(self):
         for args, path in [

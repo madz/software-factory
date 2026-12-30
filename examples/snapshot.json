@@ -31,6 +31,17 @@
     "shared_chat": true,
     "issue_status": "posted"
   },
+  "grill": {"status": "agreed", "reference": "Decision brief 1"},
+  "review": {
+    "head": "d24ab81dc57c4fac2a7cd1a3097feec5a88c9c8f",
+    "reviewer": "Example reviewer",
+    "independent": true,
+    "verdict": "passed",
+    "findings": [
+      {"id": "R1", "severity": "minor", "status": "resolved", "task": "T1", "summary": "Undo label was cut off at 360 pixels"}
+    ]
+  },
+  "blockers": [],
   "loop": {
     "iteration": 1,
     "max_iterations": 8,

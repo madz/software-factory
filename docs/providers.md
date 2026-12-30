@@ -26,7 +26,7 @@ For Windows or a setup without scripts, choose one download.
 
 ## Optional stop-hook & target-repo contracts
 
-- **Completion gate stop hook**: If your host supports turn-end hooks (such as Claude Code `Stop` hooks or a shell loop wrapper), run `python3 tools/check.py check-loop .factory/run.json`. Treat exit `0` as done, exit `1` as continue with the reported missing items, and exit `3` as an explicit stall/blocker halt. See [optional checks](checks.md#wiring-check-loop-as-a-deterministic-stop-hook).
+- **Completion gate stop hook**: If your host supports turn-end hooks (such as Claude Code `Stop` hooks or a shell loop wrapper), run `check-loop` with the installed `software-factory/scripts/check.py` (or `python3 tools/check.py check-loop .factory/run.json` in a checkout). Treat exit `0` as done, exit `1` as continue with the reported missing items, and exit `3` as an explicit stall/blocker halt. See [optional checks](checks.md#wiring-check-loop-as-a-deterministic-stop-hook).
 - **Target-repo verification contract (`factory.json`)**: Target repositories may optionally commit a small `factory.json` declaring local backend/emulator start commands, readiness URLs, production-guard env vars, app boot command, reset/seed scripts and teardown command so `factory-verify` runs deterministically without guesswork. When absent, `factory-verify` discovers commands from standard project files (`firebase.json`, `package.json`, `docker-compose.yml`, etc.).
 
 ## Handoff and recovery
@@ -46,7 +46,7 @@ See the [handoff procedure](../skills/software-factory/references/continuation.m
 
 ## Backups and removal
 
-The install and update commands run a [pinned installer](https://github.com/madz/software-factory/blob/d4af85f35c9313a3c80ab407cc8a317b7db56b31/tools/install.py) that verifies the SHA-256 checksum published with the [latest release](https://github.com/madz/software-factory/releases/latest). The version of the skill pack updates independently of the installer.
+The install and update commands run a [pinned installer](https://github.com/madz/software-factory/blob/b026a0d2a76515e0a2257e72f0896c1d09a23e88/tools/install.py) that verifies the SHA-256 checksum published with the [latest release](https://github.com/madz/software-factory/releases/latest). The version of the skill pack updates independently of the installer.
 
 The installer checks all eleven skill folders (and recognizes earlier eight-, nine- and ten-skill installations so upgrades back up your existing folders and install all eleven). It skips an identical pack and stops on a partial installation or linked skill folders. Before replacing a pack, it saves the previous folders under `~/.local/state/software-factory/` and prints the backup path. Other skills stay in place. Reapply local edits from the backup as needed.
 

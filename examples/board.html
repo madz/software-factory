@@ -58,6 +58,7 @@
   .group { display:flex; flex-wrap:wrap; gap:6px; }
   .group .status { font-size:13px; padding:4px 10px; }
   .views { margin-left:auto; }
+  .filters { flex-basis:100%; }
   .main { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; align-items:start; }
   .panel { position:sticky; top:16px; max-height:calc(100vh - 100px); overflow:auto; }
   .scroll { overflow:auto; }
@@ -76,6 +77,16 @@
   .edge { fill:none; stroke:var(--edge); stroke-width:1.5; }
   .edge.on { stroke:var(--accent); stroke-width:2.5; }
   .dim { opacity:.35; }
+  .node rect.pill { fill:var(--accent); } .node text.pill { fill:var(--on-accent); font-size:11px; font-weight:600; }
+  .timeline { display:grid; grid-template-columns:minmax(90px,190px) minmax(0,1fr) 120px; gap:8px 12px; align-items:center; font-size:14px; }
+  .timeline .wide { grid-column:1 / -1; }
+  .timeline h3 { margin:10px 0 0; }
+  .track { position:relative; height:16px; background:var(--sunken); border-radius:4px; }
+  .track span { position:absolute; top:0; bottom:0; min-width:3px; border-radius:3px; border-right:2px solid var(--card); }
+  .track i { position:absolute; top:-4px; bottom:-4px; width:3px; background:var(--text); }
+  .axis { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin:0 0 12px; font-size:13px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; } .legend b { width:14px; height:12px; border-radius:3px; }
 
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th, td { text-align:left; vertical-align:top; padding:9px 8px; border-bottom:1px solid var(--border); }
@@ -111,6 +122,8 @@
     .stages li { display:grid; grid-template-columns:72px 1fr; padding:8px 12px; }
     .stages .muted { grid-column:2; margin:0; }
     .views { margin-left:0; }
+    .timeline { grid-template-columns:minmax(0,1fr); gap:4px; } .timeline .gap { display:none; } .timeline .track + div { margin-bottom:8px; }
+    .bar button { padding:6px 9px; font-size:14px; } .bar > div { gap:8px; }
     .bar { padding:10px 12px; }
     table, tbody, tr, td { display:block; } thead { display:none; }
     tr { border-bottom:1px solid var(--border); padding:8px 0; } td { border:0; padding:3px 8px; }
@@ -120,19 +133,18 @@
 </head>
 <body>
 <div class="wrap" id="app"><noscript>Turn on JavaScript to see this board.</noscript></div>
-<script type="application/json" id="run-data">{"base": "b36088f935963ced4309761f5fdb6484e23db4d6", "criteria": [{"evidence": "Browser check 4, reload included", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C1", "result": "passed", "status": "passed", "task": "T3", "title": "Undo returns the same invoice to the active list"}, {"evidence": "Browser check 5", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C2", "result": "passed", "status": "passed", "task": "T3", "title": "Dismiss keeps the invoice archived"}, {"evidence": "API test run 11", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C3", "result": "passed", "status": "stale", "task": "T1", "title": "Only an authorized user can restore"}, {"evidence": "Seed script run twice, same totals", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C4", "result": "passed", "status": "passed", "task": "T2", "title": "Seed data resets to the same state"}, {"evidence": "Review finding R2", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C5", "result": "failed", "status": "failed", "task": "T4", "title": "The audit log names the actor"}, {"evidence": "Not run yet", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C6", "result": "not_run", "status": "unverified", "task": "T5", "title": "A failed restore offers Retry"}, {"evidence": "Not run yet", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C7", "result": "not_run", "status": "unverified", "task": "T7", "title": "The archive screen can still restore an invoice"}, {"evidence": "", "head": "", "id": "C8", "result": "", "status": "unverified", "task": "", "title": ""}], "halts": [], "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "live": false, "loop": {"consecutive_stalls": 1, "iteration": 3, "max_iterations": 8, "max_stalls": 3, "status": "in_progress"}, "reasons": ["assignments[3] (T4) incomplete or retry limit exceeded", "assignments[4] (T5) incomplete or retry limit exceeded", "assignments[5] (T6) incomplete or retry limit exceeded", "assignments[6] (T7) incomplete or retry limit exceeded", "assignments[7] (T8) incomplete or retry limit exceeded", "criteria[2] (C3) verification failed or stale", "criteria[4] (C5) verification failed or stale", "criteria[5] (C6) verification failed or stale", "criteria[6] (C7) verification failed or stale", "planned task 'T4' missing or unverified", "planned task 'T5' missing or unverified", "planned task 'T6' missing or unverified", "planned task 'T7' missing or unverified", "planned task 'T8' missing or unverified", "planned task 'T9' missing or unverified", "planned criterion 'C3' missing or unverified", "planned criterion 'C5' missing or unverified", "planned criterion 'C6' missing or unverified", "planned criterion 'C7' missing or unverified", "planned criterion 'C8' missing or unverified", "run.verification missing", "run.proof missing", "loop.status is still in_progress"], "scope": "draft", "stages": [{"name": "grill", "note": "Reported, not checked", "status": "done"}, {"name": "design", "note": "D2 approved by Example owner", "status": "done"}, {"name": "plan", "note": "9 tasks, 8 criteria", "status": "done"}, {"name": "build", "note": "3 of 9 tasks done, 1 blocked", "status": "blocked"}, {"name": "verify", "note": "", "status": "not_recorded"}, {"name": "proof", "note": "", "status": "not_recorded"}, {"name": "pr", "note": "", "status": "not_recorded"}, {"name": "merge", "note": "The run stops earlier (draft).", "status": "out_of_scope"}], "tasks": [{"attempt": 1, "depends_on": [], "id": "T1", "note": "", "owner": "Backend", "paths": ["src/api/invoices.ts"], "planned": true, "state": "done", "status": "done", "title": "Add restore action to the invoice API", "unmet": [], "wave": 1}, {"attempt": 1, "depends_on": [], "id": "T2", "note": "", "owner": "Test", "paths": ["tests/seed"], "planned": true, "state": "done", "status": "done", "title": "Create seed data for archived invoices", "unmet": [], "wave": 1}, {"attempt": 2, "depends_on": ["T1"], "id": "T3", "note": "First attempt stopped on a timeout. The retry finished.", "owner": "UI", "paths": ["src/ui/invoice-list.tsx"], "planned": true, "state": "done", "status": "done", "title": "Show Undo after archive", "unmet": [], "wave": 2}, {"attempt": 1, "depends_on": ["T1"], "id": "T4", "note": "The log entry has no actor. Reopened after review.", "owner": "Backend", "paths": ["src/api/audit.ts"], "planned": true, "state": "needs_correction", "status": "needs_correction", "title": "Record restore events in the audit log", "unmet": [], "wave": 2}, {"attempt": 1, "depends_on": ["T3"], "id": "T5", "note": "", "owner": "UI", "paths": ["src/ui/undo-message.tsx"], "planned": true, "state": "in_progress", "status": "in_progress", "title": "Offer Retry when a restore fails", "unmet": [], "wave": 3}, {"attempt": 1, "depends_on": ["T1"], "id": "T6", "note": "Needs a sandbox webhook from the project owner.", "owner": "Integrations", "paths": ["src/notify"], "planned": true, "state": "blocked", "status": "blocked", "title": "Send the archive notice to the finance channel", "unmet": [], "wave": 2}, {"attempt": 1, "depends_on": ["T1", "T2"], "id": "T7", "note": "", "owner": "UI", "paths": ["src/ui/archive.tsx"], "planned": true, "state": "ready", "status": "ready", "title": "Keep the archive screen working", "unmet": [], "wave": 3}, {"attempt": 1, "depends_on": ["T5", "T7", "T4"], "id": "T8", "note": "", "owner": "Test", "paths": ["tests/e2e"], "planned": true, "state": "waiting", "status": "waiting", "title": "Run the full flow on the seeded app", "unmet": ["T5", "T7", "T4"], "wave": 4}, {"attempt": null, "depends_on": [], "id": "T9", "note": "", "owner": "", "paths": [], "planned": true, "state": "", "status": "not_assigned", "title": "", "unmet": [], "wave": 0}], "title": "Undo an accidental invoice archive", "updated": "2026-12-29T15:40:00Z", "verdict": "in_progress"}</script>
+<script type="application/json" id="run-data">{"base": "b36088f935963ced4309761f5fdb6484e23db4d6", "blockers": [{"id": "B1", "owner": "Project owner", "reason": "Needs a sandbox webhook", "status": "open", "task": "T6"}], "criteria": [{"evidence": "Browser check 4, reload included", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C1", "result": "passed", "status": "passed", "task": "T3", "title": "Undo returns the same invoice to the active list"}, {"evidence": "Browser check 5", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C2", "result": "passed", "status": "passed", "task": "T3", "title": "Dismiss keeps the invoice archived"}, {"evidence": "API test run 11", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C3", "result": "passed", "status": "stale", "task": "T1", "title": "Only an authorized user can restore"}, {"evidence": "Seed script run twice, same totals", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C4", "result": "passed", "status": "passed", "task": "T2", "title": "Seed data resets to the same state"}, {"evidence": "Review finding R2", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C5", "result": "failed", "status": "failed", "task": "T4", "title": "The audit log names the actor"}, {"evidence": "Not run yet", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C6", "result": "not_run", "status": "unverified", "task": "T5", "title": "A failed restore offers Retry"}, {"evidence": "Not run yet", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C7", "result": "not_run", "status": "unverified", "task": "T7", "title": "The archive screen can still restore an invoice"}, {"evidence": "", "head": "", "id": "C8", "result": "", "status": "unverified", "task": "", "title": ""}], "damaged_events": 0, "events": [{"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T3", "kind": "task", "to": "waiting"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T4", "kind": "task", "to": "waiting"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T5", "kind": "task", "to": "waiting"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T6", "kind": "task", "to": "waiting"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T7", "kind": "task", "to": "waiting"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T8", "kind": "task", "to": "waiting"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T1", "kind": "task", "to": "ready"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T2", "kind": "task", "to": "ready"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T9", "kind": "task", "to": "not_assigned"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "grill", "kind": "stage", "to": "done"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "design", "kind": "stage", "to": "done"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "plan", "kind": "stage", "to": "done"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "build", "kind": "stage", "to": "waiting"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "verify", "kind": "stage", "to": "not_recorded"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "proof", "kind": "stage", "to": "not_recorded"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "review", "kind": "stage", "to": "not_recorded"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "pr", "kind": "stage", "to": "not_recorded"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "merge", "kind": "stage", "to": "out_of_scope"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "iteration", "kind": "loop", "to": 1}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "consecutive_stalls", "kind": "loop", "to": 0}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "status", "kind": "loop", "to": "in_progress"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C1", "kind": "criterion", "to": "unverified"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C2", "kind": "criterion", "to": "unverified"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C3", "kind": "criterion", "to": "unverified"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C4", "kind": "criterion", "to": "unverified"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C5", "kind": "criterion", "to": "unverified"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C6", "kind": "criterion", "to": "unverified"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C7", "kind": "criterion", "to": "unverified"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C8", "kind": "criterion", "to": "unverified"}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T1", "kind": "attempt", "to": 1}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T2", "kind": "attempt", "to": 1}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T3", "kind": "attempt", "to": 1}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T4", "kind": "attempt", "to": 1}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T5", "kind": "attempt", "to": 1}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T6", "kind": "attempt", "to": 1}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T7", "kind": "attempt", "to": 1}, {"at": "2026-12-29T09:00:00Z", "from": null, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T8", "kind": "attempt", "to": 1}, {"at": "2026-12-29T09:10:00Z", "from": "ready", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T1", "kind": "task", "to": "in_progress"}, {"at": "2026-12-29T09:10:00Z", "from": "ready", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T2", "kind": "task", "to": "in_progress"}, {"at": "2026-12-29T09:10:00Z", "from": "waiting", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "build", "kind": "stage", "to": "in_progress"}, {"at": "2026-12-29T10:05:00Z", "from": "in_progress", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T2", "kind": "task", "to": "done"}, {"at": "2026-12-29T10:30:00Z", "from": "in_progress", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T1", "kind": "task", "to": "done"}, {"at": "2026-12-29T10:30:00Z", "from": "waiting", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T3", "kind": "task", "to": "in_progress"}, {"at": "2026-12-29T10:30:00Z", "from": "waiting", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T4", "kind": "task", "to": "in_progress"}, {"at": "2026-12-29T10:30:00Z", "from": "waiting", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T6", "kind": "task", "to": "in_progress"}, {"at": "2026-12-29T10:30:00Z", "from": "waiting", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T7", "kind": "task", "to": "ready"}, {"at": "2026-12-29T10:30:00Z", "from": "unverified", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "C3", "kind": "criterion", "to": "passed"}, {"at": "2026-12-29T11:10:00Z", "from": "in_progress", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T6", "kind": "task", "to": "blocked"}, {"at": "2026-12-29T11:10:00Z", "from": "in_progress", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "build", "kind": "stage", "to": "blocked"}, {"at": "2026-12-29T11:40:00Z", "from": 1, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T3", "kind": "attempt", "to": 2}, {"at": "2026-12-29T12:20:00Z", "from": "in_progress", "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "T4", "kind": "task", "to": "done"}, {"at": "2026-12-29T12:20:00Z", "from": 1, "head": "2f9b04d7c8e1435ab6907de31f52c8a4490be17a", "id": "iteration", "kind": "loop", "to": 2}, {"at": "2026-12-29T13:05:00Z", "from": "in_progress", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "T3", "kind": "task", "to": "done"}, {"at": "2026-12-29T13:05:00Z", "from": "waiting", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "T5", "kind": "task", "to": "ready"}, {"at": "2026-12-29T13:05:00Z", "from": "passed", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C3", "kind": "criterion", "to": "stale"}, {"at": "2026-12-29T13:05:00Z", "from": "unverified", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C1", "kind": "criterion", "to": "passed"}, {"at": "2026-12-29T13:05:00Z", "from": "unverified", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C2", "kind": "criterion", "to": "passed"}, {"at": "2026-12-29T13:05:00Z", "from": "unverified", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C4", "kind": "criterion", "to": "passed"}, {"at": "2026-12-29T13:20:00Z", "from": "ready", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "T5", "kind": "task", "to": "in_progress"}, {"at": "2026-12-29T14:10:00Z", "from": "done", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "T4", "kind": "task", "to": "needs_correction"}, {"at": "2026-12-29T14:10:00Z", "from": "unverified", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "C5", "kind": "criterion", "to": "failed"}, {"at": "2026-12-29T14:10:00Z", "from": "not_recorded", "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "review", "kind": "stage", "to": "needs_correction"}, {"at": "2026-12-29T14:10:00Z", "from": 2, "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "iteration", "kind": "loop", "to": 3}, {"at": "2026-12-29T15:00:00Z", "from": 0, "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "id": "consecutive_stalls", "kind": "loop", "to": 1}], "findings": [{"id": "R1", "severity": "minor", "status": "resolved", "summary": "Undo label was cut off at 360 pixels", "task": "T3"}, {"id": "R2", "severity": "blocking", "status": "open", "summary": "The audit log entry does not name the actor", "task": "T4"}], "halts": [], "head": "7c1e5a90b3d24f68a1c07e92d4b85f3166ea09cd", "labels": {"blocked": "Blocked", "complete": "Loop complete", "done": "Done", "failed": "Failed", "halted": "Halted", "in_progress": "In progress", "needs_correction": "Needs correction", "not_assigned": "Not assigned", "not_recorded": "Not recorded", "out_of_scope": "Not in scope", "passed": "Passed", "ready": "Ready", "stale": "Out of date", "unknown": "Unknown state", "unverified": "Not verified", "waiting": "Waiting"}, "live": false, "loop": {"consecutive_stalls": 1, "iteration": 3, "max_iterations": 8, "max_stalls": 3, "status": "in_progress"}, "reasons": ["assignments[3] (T4) incomplete or retry limit exceeded", "assignments[4] (T5) incomplete or retry limit exceeded", "assignments[5] (T6) incomplete or retry limit exceeded", "assignments[6] (T7) incomplete or retry limit exceeded", "assignments[7] (T8) incomplete or retry limit exceeded", "criteria[2] (C3) verification failed or stale", "criteria[4] (C5) verification failed or stale", "criteria[5] (C6) verification failed or stale", "criteria[6] (C7) verification failed or stale", "planned task 'T4' missing or unverified", "planned task 'T5' missing or unverified", "planned task 'T6' missing or unverified", "planned task 'T7' missing or unverified", "planned task 'T8' missing or unverified", "planned task 'T9' missing or unverified", "planned criterion 'C3' missing or unverified", "planned criterion 'C5' missing or unverified", "planned criterion 'C6' missing or unverified", "planned criterion 'C7' missing or unverified", "planned criterion 'C8' missing or unverified", "run.verification missing", "run.proof missing", "review.verdict is 'changes_requested', expected 'passed'", "review.findings[1] (R2) blocking finding unresolved", "blockers[0] (B1) blocker unresolved", "loop.status is still in_progress"], "run_id": "Undo an accidental invoice archive", "scope": "draft", "stages": [{"name": "grill", "note": "Decisions agreed", "status": "done"}, {"name": "design", "note": "D2 approved by Example owner", "status": "done"}, {"name": "plan", "note": "9 tasks, 8 criteria", "status": "done"}, {"name": "build", "note": "3 of 9 tasks done, 1 blocked", "status": "blocked"}, {"name": "verify", "note": "", "status": "not_recorded"}, {"name": "proof", "note": "", "status": "not_recorded"}, {"name": "review", "note": "Independent review, open blocking findings: 1", "status": "needs_correction"}, {"name": "pr", "note": "", "status": "not_recorded"}, {"name": "merge", "note": "The run stops earlier (draft).", "status": "out_of_scope"}], "tasks": [{"attempt": 1, "depends_on": [], "id": "T1", "note": "", "owner": "Backend", "paths": ["src/api/invoices.ts"], "planned": true, "state": "done", "status": "done", "title": "Add restore action to the invoice API", "unmet": [], "wave": 1}, {"attempt": 1, "depends_on": [], "id": "T2", "note": "", "owner": "Test", "paths": ["tests/seed"], "planned": true, "state": "done", "status": "done", "title": "Create seed data for archived invoices", "unmet": [], "wave": 1}, {"attempt": 2, "depends_on": ["T1"], "id": "T3", "note": "First attempt stopped on a timeout. The retry finished.", "owner": "UI", "paths": ["src/ui/invoice-list.tsx"], "planned": true, "state": "done", "status": "done", "title": "Show Undo after archive", "unmet": [], "wave": 2}, {"attempt": 1, "depends_on": ["T1"], "id": "T4", "note": "The log entry has no actor. Reopened after review.", "owner": "Backend", "paths": ["src/api/audit.ts"], "planned": true, "state": "needs_correction", "status": "needs_correction", "title": "Record restore events in the audit log", "unmet": [], "wave": 2}, {"attempt": 1, "depends_on": ["T3"], "id": "T5", "note": "", "owner": "UI", "paths": ["src/ui/undo-message.tsx"], "planned": true, "state": "in_progress", "status": "in_progress", "title": "Offer Retry when a restore fails", "unmet": [], "wave": 3}, {"attempt": 1, "depends_on": ["T1"], "id": "T6", "note": "", "owner": "Integrations", "paths": ["src/notify"], "planned": true, "state": "blocked", "status": "blocked", "title": "Send the archive notice to the finance channel", "unmet": [], "wave": 2}, {"attempt": 1, "depends_on": ["T1", "T2"], "id": "T7", "note": "", "owner": "UI", "paths": ["src/ui/archive.tsx"], "planned": true, "state": "ready", "status": "ready", "title": "Keep the archive screen working", "unmet": [], "wave": 3}, {"attempt": 1, "depends_on": ["T5", "T7", "T4"], "id": "T8", "note": "", "owner": "Test", "paths": ["tests/e2e"], "planned": true, "state": "waiting", "status": "waiting", "title": "Run the full flow on the seeded app", "unmet": ["T5", "T7", "T4"], "wave": 4}, {"attempt": null, "depends_on": [], "id": "T9", "note": "", "owner": "", "paths": [], "planned": true, "state": "", "status": "not_assigned", "title": "", "unmet": [], "wave": 0}], "title": "Undo an accidental invoice archive", "updated": "2026-12-29T15:40:00Z", "verdict": "in_progress"}</script>
 <script>
 "use strict";
 const run = JSON.parse(document.getElementById("run-data").textContent);
 // All run text reaches the page through text nodes, never as markup.
-const STATUS = {
-  done:["Done","good","check"], passed:["Passed","good","check"], complete:["Loop complete","good","check"],
-  in_progress:["In progress","active","half"], ready:["Ready","active","ring"], waiting:["Waiting","quiet","dots"],
-  blocked:["Blocked","bad","cross"], failed:["Failed","bad","cross"], halted:["Halted","bad","cross"],
-  needs_correction:["Needs correction","serious","bang"], stale:["Out of date","warn","bang"],
-  unverified:["Not verified","quiet","ring"], not_assigned:["Not assigned","quiet","dash"],
-  not_recorded:["Not recorded","quiet","dash"], out_of_scope:["Not in scope","quiet","dash"], unknown:["Unknown state","warn","ask"]
+const TONES = {
+  done:["good","check"], passed:["good","check"], complete:["good","check"], in_progress:["active","half"], ready:["active","ring"],
+  waiting:["quiet","dots"], blocked:["bad","cross"], failed:["bad","cross"], halted:["bad","cross"], needs_correction:["serious","bang"],
+  stale:["warn","bang"], unverified:["quiet","ring"], not_assigned:["quiet","dash"], not_recorded:["quiet","dash"],
+  out_of_scope:["quiet","dash"], unknown:["warn","ask"]
 };
+const STATUS = Object.fromEntries(Object.entries(TONES).map(([key, [tone, shape]]) => [key, [run.labels[key], tone, shape]]));
 const VERDICTS = { looks_good:"Looks good", question:"Question", change:"Change request" };
 const NS = "http://www.w3.org/2000/svg";
 
@@ -142,7 +154,7 @@ function fill(node, attrs, kids) {
     if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
     else node.setAttribute(key, value === true ? "" : value);
   }
-  node.append(...kids.flat().filter(kid => kid !== null && kid !== undefined && kid !== false && kid !== ""));
+  node.append(...kids.flat(Infinity).filter(kid => kid !== null && kid !== undefined && kid !== false && kid !== ""));
   return node;
 }
 const h = (tag, attrs, ...kids) => fill(document.createElement(tag), attrs, kids);
@@ -170,22 +182,43 @@ const short = sha => sha ? sha.slice(0, 7) : "not recorded";
 const clip = (value, max) => value.length > max ? value.slice(0, max - 1).trimEnd() + "…" : value;
 
 const tasks = new Map(run.tasks.map(task => [task.id, task]));
+const blockersOf = id => run.blockers.filter(item => item.task === id);
+const findingsOf = id => run.findings.filter(item => item.task === id);
 const criteriaOf = id => run.criteria.filter(item => item.task === id);
 const children = new Map(run.tasks.map(task => [task.id, []]));
 for (const task of run.tasks) for (const dep of task.depends_on) if (children.has(dep)) children.get(dep).push(task.id);
 
 // Storage can be unavailable for local files. The board still works for the visit.
 const KEY = `factory-board:${location.pathname}:${run.title}:${run.base}`;
-let state = { selected:null, view:innerWidth < 700 ? "list" : "graph", statuses:[], query:"", paused:false, reviews:{} };
+let state = { selected:null, view:innerWidth < 700 ? "list" : "graph", statuses:[], query:"", paused:false, reviews:{}, seen:null, changedOnly:false };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* keep defaults */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* visit only */ } }
 if (!tasks.has(state.selected)) state.selected = null;
 state.statuses = state.statuses.filter(status => run.tasks.some(task => task.status === status));
 
+// "Mark as reviewed" keeps a copy of every status, so later builds can show what moved.
+const snapshot = () => ({ head:run.head, tasks:Object.fromEntries(run.tasks.map(task => [task.id, task.status])),
+  criteria:Object.fromEntries(run.criteria.map(item => [item.id, item.status])) });
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+function changes(task) {
+  if (!state.seen) return [];
+  const list = [], name = key => STATUS[key]?.[0] || key;
+  if (!has(state.seen.tasks, task.id)) list.push("New task");
+  else if (state.seen.tasks[task.id] !== task.status) list.push(`${name(state.seen.tasks[task.id])} → ${name(task.status)}`);
+  for (const item of criteriaOf(task.id)) {
+    if (!has(state.seen.criteria, item.id)) list.push(`${item.id}: new`);
+    else if (state.seen.criteria[item.id] !== item.status) list.push(`${item.id}: ${name(state.seen.criteria[item.id])} → ${name(item.status)}`);
+  }
+  return list;
+}
+const changedCount = () => run.tasks.filter(task => changes(task).length).length;
+if (!changedCount()) state.changedOnly = false;
+
 function matches(task) {
+  if (state.changedOnly && !changes(task).length) return false;
   if (state.statuses.length && !state.statuses.includes(task.status)) return false;
   const query = state.query.trim().toLowerCase();
-  const words = [task.id, task.title, task.owner, task.note, ...task.paths, ...criteriaOf(task.id).flatMap(c => [c.id, c.title])];
+  const words = [task.id, task.title, task.owner, task.note, ...task.paths, ...blockersOf(task.id).map(b => b.reason), ...findingsOf(task.id).map(f => f.summary), ...criteriaOf(task.id).flatMap(c => [c.id, c.title])];
   return !query || words.join("\n").toLowerCase().includes(query);
 }
 function related(id) {
@@ -237,23 +270,26 @@ function drawHeader() {
 
 const search = h("input", { type:"search", placeholder:"Search tasks", "aria-label":"Search tasks, owners, files and criteria", value:state.query,
   oninput:event => { state.query = event.target.value; drawWork(); save(); } });
-const filterBox = h("div", { class:"group", role:"group", "aria-label":"Filter by status" });
+const filterBox = h("div", { class:"group filters", role:"group", "aria-label":"Filter by status" });
 const viewBox = h("div", { class:"group views", role:"group", "aria-label":"View" });
-regions.controls.append(search, filterBox, viewBox);
+regions.controls.append(search, viewBox, filterBox);
 function drawControls() {
   const present = Object.keys(STATUS).filter(status => run.tasks.some(task => task.status === status));
   filterBox.replaceChildren(...present.map(status => h("button", { class:"status", "data-key":`filter:${status}`, "aria-pressed":String(state.statuses.includes(status)),
     onclick:() => { state.statuses = state.statuses.includes(status) ? state.statuses.filter(item => item !== status) : [...state.statuses, status]; redraw(); } },
     icon(status), `${STATUS[status][0]} ${run.tasks.filter(task => task.status === status).length}`)));
-  viewBox.replaceChildren(...[["graph", "Graph"], ["list", "List"], ["criteria", "Criteria"]].map(([view, name]) => h("button", { "data-key":`view:${view}`, "aria-pressed":String(state.view === view),
+  if (state.seen) filterBox.append(h("button", { class:"status", "data-key":"filter:changed", "aria-pressed":String(state.changedOnly), disabled:!changedCount() && !state.changedOnly,
+    onclick:() => { state.changedOnly = !state.changedOnly; redraw(); } }, `Changed since review ${changedCount()}`));
+  viewBox.replaceChildren(...[["graph", "Graph"], ["list", "List"], ["criteria", "Criteria"], ["timeline", "Timeline"]].map(([view, name]) => h("button", { "data-key":`view:${view}`, "aria-pressed":String(state.view === view),
     onclick:() => { state.view = view; redraw(); } }, name)));
 }
 
 function drawWork() {
   const shown = run.tasks.filter(matches);
-  const views = { graph:drawGraph, list:drawList, criteria:drawCriteria };
-  const empty = !run.tasks.length && state.view !== "criteria" ? "No tasks recorded yet. They appear here when the plan is in the run record."
-    : !shown.length && state.view !== "criteria" ? "No task matches these filters." : null;
+  const views = { graph:drawGraph, list:drawList, criteria:drawCriteria, timeline:drawTimeline };
+  const filtered = state.view === "graph" || state.view === "list";
+  const empty = !run.tasks.length && filtered ? "No tasks recorded yet. They appear here when the plan is in the run record."
+    : !shown.length && filtered ? "No task matches these filters." : null;
   regions.work.replaceChildren(empty ? h("p", { class:"muted" }, empty) : (views[state.view] || drawGraph)(new Set(shown.map(task => task.id))));
 }
 
@@ -265,7 +301,7 @@ function titleLines(title) {
   return words.length ? [first, clip(words.join(" "), max)] : [first];
 }
 function drawGraph(shown) {
-  const W = 184, H = 100, GX = 40, GY = 20, TOP = 30, PAD = 6;
+  const W = 184, H = 100, GX = 40, GY = 20, TOP = 34, PAD = 6;
   const waves = [...new Set(run.tasks.filter(task => task.wave > 0).map(task => task.wave))].sort((a, b) => a - b);
   const place = new Map();
   let rows = 0;
@@ -302,13 +338,15 @@ function drawGraph(shown) {
   for (const task of run.tasks) {
     const { x, y } = place.get(task.id), own = criteriaOf(task.id), chosen = state.selected === task.id;
     const note = state.reviews[task.id];
+    const moved = changes(task).length > 0;
     const choose = () => select(chosen ? null : task.id, true);
     const dim = !shown.has(task.id) || (near && !near.has(task.id));
     const summary = own.length ? `${own.filter(item => item.status === "passed").length}/${own.length} passed` : "No criteria";
     svg.append(s("g", { class:`node${chosen ? " selected" : ""}${dim ? " dim" : ""}${task.status === "not_assigned" ? " unassigned" : ""}`, transform:`translate(${x} ${y})`, tabindex:0, role:"button",
-        "data-key":`task:${task.id}`, "aria-pressed":String(chosen), "aria-label":`${task.id} ${task.title}. ${label(task)}. ${summary}.`, onclick:choose,
+        "data-key":`task:${task.id}`, "aria-pressed":String(chosen), "aria-label":`${task.id} ${task.title}. ${label(task)}. ${summary}.${moved ? " Changed since your review." : ""}`, onclick:choose,
         onkeydown:event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose(); } } },
       s("title", {}, `${task.id} ${task.title}`), s("rect", { class:"box", width:W, height:H, rx:10 }),
+      moved && [s("rect", { class:"pill", x:W - 74, y:-9, width:64, height:18, rx:9 }), s("text", { class:"pill", x:W - 42, y:4, "text-anchor":"middle" }, "Changed")],
       icon(task.status, { x:12, y:12 }), s("text", { class:"id", x:36, y:25 }, clip(task.id, 14)),
       s("text", { class:"small", x:W - 12, y:25, "text-anchor":"end" }, clip(label(task), 18)),
       titleLines(task.title || "No title recorded").map((line, i) => s("text", { x:12, y:47 + i * 17 }, line)),
@@ -325,7 +363,7 @@ function drawList(shown) {
   return h("table", {}, h("thead", {}, h("tr", {}, ["Task", "Status", "Wave", "Owner", "Depends on", "Criteria"].map(name => h("th", { scope:"col" }, name)))),
     h("tbody", {}, run.tasks.filter(task => shown.has(task.id)).map(task => { const own = criteriaOf(task.id);
       return h("tr", { class:state.selected === task.id && "selected" },
-        h("td", {}, taskLink(task.id, "list")), h("td", {}, badge(task)), h("td", { "data-label":"Wave" }, task.wave > 0 ? String(task.wave) : "None"),
+        h("td", {}, taskLink(task.id, "list"), changes(task).length > 0 && h("div", { class:"muted" }, `Changed: ${changes(task).join(", ")}`)), h("td", {}, badge(task)), h("td", { "data-label":"Wave" }, task.wave > 0 ? String(task.wave) : "None"),
         h("td", { "data-label":"Owner" }, task.owner || "None"), h("td", { "data-label":"Depends on" }, task.depends_on.join(", ") || "None"),
         h("td", { "data-label":"Criteria passed" }, `${own.filter(item => item.status === "passed").length} of ${own.length}`)); })));
 }
@@ -336,6 +374,49 @@ function drawCriteria() {
     h("tbody", {}, run.criteria.map(item => h("tr", {}, h("td", {}, h("b", {}, item.id), " ", item.title), h("td", {}, badge(item)),
       h("td", { "data-label":"Task" }, tasks.has(item.task) ? taskLink(item.task, "criteria", item.id, true) : item.task || "Not recorded"), h("td", { "data-label":"Evidence" }, item.evidence || "Not recorded"))))));
 }
+const duration = ms => { const m = Math.round(ms / 60000); const d = Math.floor(m / 1440), hours = Math.floor(m % 1440 / 60);
+  return d ? `${d} d ${hours} h` : hours ? `${hours} h ${m % 60} min` : `${m} min`; };
+const clock = ms => new Date(ms).toLocaleString([], { dateStyle:"medium", timeStyle:"short" });
+function drawTimeline() {
+  const damaged = run.damaged_events ? h("p", { class:"notice" }, `${run.damaged_events} damaged lines in the history file are not shown.`) : null;
+  if (!run.events.length) return h("div", {}, damaged, h("p", { class:"muted" }, "No history recorded yet. Build the board with --history to record changes from now on."));
+  const events = run.events.map(event => ({ ...event, ms:Date.parse(event.at) })).sort((a, b) => a.ms - b.ms);
+  const start = events[0].ms, ended = run.verdict === "complete";
+  const updated = Date.parse(run.updated), end = Math.max(events.at(-1).ms, ended || isNaN(updated) ? start : updated, start + 60000);
+  const percent = ms => 100 * (ms - start) / (end - start);
+  const known = status => STATUS[status] ? status : "unknown";
+  const segments = (kind, id) => { const own = events.filter(event => event.kind === kind && event.id === id);
+    return own.map((event, i) => ({ status:event.to, from:event.ms, to:own[i + 1]?.ms ?? end })).filter(part => part.status !== null && part.to >= part.from); };
+  const used = new Set();
+  const row = (name, link, kind, id, marks) => {
+    const parts = segments(kind, id);
+    if (!parts.length) return [];
+    const work = parts.filter(part => ["in_progress", "needs_correction"].includes(part.status)).reduce((sum, part) => sum + part.to - part.from, 0);
+    const stopped = parts.filter(part => part.status === "blocked").reduce((sum, part) => sum + part.to - part.from, 0);
+    const words = parts.map(part => `${STATUS[known(part.status)][0]} for ${duration(part.to - part.from)}`).join(", ") + marks.map(mark => `. ${mark.text}`).join("");
+    return [h("div", {}, link), h("div", { class:"track", role:"img", "aria-label":`${name}: ${words}` },
+      parts.map(part => { const status = known(part.status); used.add(status);
+        return h("span", { title:`${name}: ${STATUS[status][0]}, ${clock(part.from)}, ${duration(part.to - part.from)}`, style:`left:${percent(part.from)}%;width:${percent(part.to) - percent(part.from)}%;background:${fillOf(status)}` }); }),
+      marks.map(mark => h("i", { title:`${mark.text}, ${clock(mark.ms)}`, style:`left:${percent(mark.ms)}%` }))),
+      h("div", { class:"muted" }, [work && `${duration(work)} active`, stopped && `${duration(stopped)} blocked`].filter(Boolean).join(", "))];
+  };
+  const marksFor = (kind, id, floor, text) => events.filter(event => event.kind === kind && event.id === id && event.to > floor && event.to > (event.from ?? floor)).map(event => ({ ms:event.ms, text:text(event.to) }));
+  const stageName = name => name === "pr" ? "PR" : name[0].toUpperCase() + name.slice(1);
+  const axis = () => [h("div", { class:"gap" }), h("div", { class:"axis" }, h("span", {}, clock(start)), h("span", {}, clock(end))), h("div", { class:"gap" })];
+  const stages = run.stages.filter(stage => segments("stage", stage.name).some(part => !["not_recorded", "out_of_scope"].includes(part.status)))
+    .flatMap(stage => row(stageName(stage.name), stageName(stage.name), "stage", stage.name, []));
+  const rows = run.tasks.flatMap(task => row(task.id, taskLink(task.id, "time"), "task", task.id, marksFor("attempt", task.id, 1, value => `Attempt ${value}`)));
+  const loops = row("Loop", "Loop", "loop", "status", [...marksFor("loop", "iteration", 1, value => `Iteration ${value}`), ...marksFor("loop", "consecutive_stalls", 0, value => `Stall ${value}`)]);
+  return h("div", {}, h("p", { class:"muted" }, "Times show when the board recorded a change, not when the work happened. Vertical marks show a retry, a new loop iteration or a stall."), damaged,
+    h("div", { class:"legend" }, [...used].map(status => h("span", {}, h("b", { style:`background:${fillOf(status)}` }), STATUS[status][0]))),
+    h("div", { class:"timeline" }, axis(), stages.length > 0 && h("h3", { class:"wide" }, "Stages"), stages, rows.length > 0 && h("h3", { class:"wide" }, "Tasks"), rows, loops.length > 0 && h("h3", { class:"wide" }, "Loop"), loops),
+    h("details", { style:"margin-top:16px" }, h("summary", {}, `All ${events.length} changes`), h("table", {}, h("thead", {}, h("tr", {}, ["Time", "Item", "Change"].map(name => h("th", { scope:"col" }, name)))),
+      h("tbody", {}, events.map(event => h("tr", {}, h("td", {}, clock(event.ms)), h("td", { "data-label":"Item" }, `${event.kind} ${event.id}`.replaceAll("_", " ")),
+        h("td", { "data-label":"Change" }, `${valueName(event.from)} → ${valueName(event.to)}`)))))));
+}
+const valueName = value => value === null || value === undefined ? "none" : STATUS[value]?.[0] || String(value);
+const fillOf = status => ({ ready:"color-mix(in srgb, var(--active) 45%, var(--card))", waiting:"color-mix(in srgb, var(--quiet) 45%, var(--card))",
+  not_assigned:"color-mix(in srgb, var(--quiet) 25%, var(--card))", not_recorded:"color-mix(in srgb, var(--quiet) 15%, var(--card))", out_of_scope:"color-mix(in srgb, var(--quiet) 15%, var(--card))" })[status] || `var(--${STATUS[status][1]})`;
 function taskLink(id, place, extra = "", brief = false) {
   const task = tasks.get(id);
   return h("button", { class:"link", "data-key":`${place}:${extra}:${id}`, onclick:() => select(id, true) }, h("b", {}, id), !brief && task.title ? ` ${task.title}` : "");
@@ -350,14 +431,21 @@ function overview() {
   const messages = [...run.halts, ...run.reasons];
   return [
     h("h2", {}, "Needs attention"),
-    next.length ? h("ul", { class:"plain" }, next.map(task => h("li", {}, badge(task), h("br"), taskLink(task.id, "next"), task.note && h("div", { class:"muted" }, task.note))))
+    next.length ? h("ul", { class:"plain" }, next.map(task => h("li", {}, badge(task), h("br"), taskLink(task.id, "next"), (blockersOf(task.id).filter(item => item.status !== "resolved").map(item => item.reason).join(" ") || task.note) && h("div", { class:"muted" }, blockersOf(task.id).filter(item => item.status !== "resolved").map(item => `${item.reason} (${item.owner || "no owner"})`).join(" ") || task.note))))
       : h("p", { class:"muted" }, run.tasks.length ? "No open tasks." : "No tasks recorded."),
+    ...issues("Blockers for the whole run", run.blockers.filter(item => !tasks.has(item.task)), blockerItem),
+    ...issues("Findings for the whole run", run.findings.filter(item => !tasks.has(item.task)), findingItem),
+    ...(state.seen && Object.keys(state.seen.tasks).some(id => !tasks.has(id)) ? [h("div", { class:"notice" }, `Removed since your review: ${Object.keys(state.seen.tasks).filter(id => !tasks.has(id)).join(", ")}`)] : []),
     h("details", { open:run.halts.length > 0 || !next.length },
       h("summary", {}, messages.length ? `Completion check: ${messages.length} open` : "Completion check: consistent"),
       messages.length ? h("ul", { class:"plain" }, messages.map(message => h("li", {}, message)))
         : h("p", { class:"muted" }, "The record agrees with itself. Check live facts and authority before a merge."))
   ];
 }
+const issues = (name, items, draw) => items.length ? [h("h3", {}, name), h("ul", { class:"plain" }, items.map(draw))] : [];
+const blockerItem = item => h("li", {}, badge({ status:item.status === "resolved" ? "done" : "blocked" }), h("div", {}, h("b", {}, item.id), " ", item.reason), h("div", { class:"muted" }, `${item.status === "resolved" ? "Resolved" : "Open"}. Owner: ${item.owner || "not recorded"}`));
+const findingItem = item => { const closed = ["resolved", "accepted"].includes(item.status);
+  return h("li", {}, badge({ status:closed ? "done" : item.severity === "minor" ? "unverified" : "needs_correction" }), h("div", {}, h("b", {}, item.id), " ", item.summary), h("div", { class:"muted" }, `${item.severity || "Severity not recorded"}, ${item.status || "status not recorded"}`)); };
 function taskDetails(task) {
   const own = criteriaOf(task.id), row = (name, value) => [h("dt", {}, name), h("dd", {}, value)];
   const links = (ids, place) => ids.length ? ids.flatMap((id, i) => [i ? ", " : "", tasks.has(id) ? taskLink(id, place, "", true) : `${id} (not in the record)`]).filter(Boolean) : ["None"];
@@ -367,12 +455,14 @@ function taskDetails(task) {
   return [
     h("div", { class:"top" }, h("h2", {}, `${task.id} ${task.title}`), h("button", { "data-key":"close", onclick:() => select(null) }, "Close")),
     badge(task),
+    changes(task).length > 0 && h("div", { class:"notice" }, `Changed since your review: ${changes(task).join(", ")}`),
     task.note && h("div", { class:"notice" }, task.note),
     task.unmet.length > 0 && h("div", { class:"notice" }, `Waiting for ${task.unmet.join(", ")}.`),
     !task.planned && h("div", { class:"notice" }, "This task is not in the approved plan."),
     h("dl", {}, row("Owner", task.owner || "Not recorded"), row("Attempt", task.attempt ? `${task.attempt} of 2` : "Not recorded"),
       h("dt", {}, "Depends on"), h("dd", {}, links(task.depends_on, "dep")), h("dt", {}, "Unblocks"), h("dd", {}, links(children.get(task.id), "child")),
       h("dt", {}, "Files"), h("dd", {}, task.paths.length ? task.paths.flatMap((path, i) => [i ? h("br") : "", h("code", {}, path)]).filter(Boolean) : "Not recorded")),
+    ...issues("Blockers", blockersOf(task.id), blockerItem), ...issues("Review findings", findingsOf(task.id), findingItem),
     h("h3", {}, "Criteria"),
     own.length ? h("ul", { class:"plain" }, own.map(item => h("li", {}, badge(item), h("div", {}, h("b", {}, item.id), " ", item.title),
       item.evidence && h("div", { class:"muted" }, `Evidence: ${item.evidence}`),
@@ -413,6 +503,8 @@ function drawBar() {
   regions.bar.replaceChildren(
     h("span", { class:"muted" }, count ? `${count} review ${count === 1 ? "note" : "notes"}. Notes stay in this browser and are not an approval.` : "Select a task to add a review note."),
     ...(run.live ? [h("button", { "data-key":"pause", "aria-pressed":String(state.paused), onclick:() => { state.paused = !state.paused; redraw(); } }, state.paused ? "Refresh is paused" : "Pause refresh")] : []),
+    h("button", { "data-key":"seen", disabled:!run.tasks.length, title:"Save the present status, so that the board can show later changes. This is not an approval.",
+      onclick:() => { state.seen = snapshot(); state.changedOnly = false; redraw(); regions.bar.querySelector(".muted").textContent = announcer.textContent = "Marked as reviewed. Later changes will show here. This is not an approval."; } }, "Mark as reviewed"),
     h("button", { "data-key":"clear", disabled:!count, onclick:event => {
         if (!confirmClear) { confirmClear = true; event.target.textContent = "Clear all notes?"; return; }
         confirmClear = false; state.reviews = {}; redraw();

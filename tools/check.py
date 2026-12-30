@@ -210,6 +210,77 @@ def check_proof(data, errors, *, required):
         errors.append("non-local scope must use posted, pending_draft or opted_out for proof.issue_status")
 
 
+def one_of(row, key, allowed, location, errors):
+    if key in row and row[key] not in allowed:
+        errors.append(f"{location}.{key} must be one of {', '.join(allowed)}")
+
+
+def known_task(row, location, tasks, errors):
+    """An optional link to a task must name a recorded or planned one."""
+    if "task" not in row:
+        return
+    if type(row["task"]) is not str:
+        raise ValueError(f"{location}.task must be str")
+    if row["task"] not in tasks:
+        errors.append(f"{location} names unknown task {row['task']!r}")
+
+
+def check_grill(data, errors):
+    if "grill" not in data:
+        return
+    grill = data["grill"]
+    fields(grill, "grill", errors, status=str, reference=str)
+    one_of(grill, "status", ("in_progress", "agreed", "skipped"), "grill", errors)
+    if grill.get("status") == "in_progress":
+        errors.append("grill decisions are not agreed")
+
+
+def check_review(data, tasks, errors, *, required):
+    if "review" not in data:
+        if required:
+            errors.append("run.review missing")
+        return
+    review = data["review"]
+    fields(review, "review", errors, head=str, reviewer=str, independent=bool,
+           verdict=str, findings=list)
+    if review.get("head") != data.get("head"):
+        errors.append("review covers a different revision")
+    if "diff_fingerprint" in data and review.get("diff_fingerprint") != data["diff_fingerprint"]:
+        errors.append("review.diff_fingerprint differs from local working tree")
+    one_of(review, "verdict", ("in_progress", "changes_requested", "passed"), "review", errors)
+    if review.get("verdict") != "passed":
+        errors.append(f"review.verdict is {review.get('verdict')!r}, expected 'passed'")
+    ids = []
+    for i, row in enumerate(review.get("findings", [])):
+        tag = f"review.findings[{i}]"
+        fields(row, tag, errors, id=str, severity=str, status=str, summary=str)
+        ids.append(row.get("id", ""))
+        one_of(row, "severity", ("blocking", "minor"), tag, errors)
+        one_of(row, "status", ("open", "resolved", "accepted"), tag, errors)
+        known_task(row, tag, tasks, errors)
+        # A blocking finding needs a fix. Only a minor one can be accepted or left open.
+        if row.get("severity") != "minor" and row.get("status") != "resolved":
+            errors.append(f"{tag} ({row.get('id')}) blocking finding unresolved")
+    names(ids, "review.findings", errors)
+
+
+def check_blockers(data, tasks, errors):
+    if "blockers" not in data:
+        return
+    if type(data["blockers"]) is not list:
+        raise ValueError("run.blockers must be list")
+    ids = []
+    for i, row in enumerate(data["blockers"]):
+        tag = f"blockers[{i}]"
+        fields(row, tag, errors, id=str, reason=str, owner=str, status=str)
+        ids.append(row.get("id", ""))
+        one_of(row, "status", ("open", "resolved"), tag, errors)
+        known_task(row, tag, tasks, errors)
+        if row.get("status") != "resolved":
+            errors.append(f"{tag} ({row.get('id')}) blocker unresolved")
+    names(ids, "blockers", errors)
+
+
 def check_loop_state(data, errors, halts, *, required):
     if "loop" not in data:
         if required:
@@ -273,6 +344,10 @@ def _check_run_core(data: dict, *, strict_loop: bool) -> tuple[list[str], list[s
     check_planned(data, tasks, passed_criteria, errors, required=strict_loop)
     check_verification(data, errors, required=strict_loop)
     check_proof(data, errors, required=strict_loop)
+    known = {*tasks, *data.get("planned_tasks", [])}
+    check_grill(data, errors)
+    check_review(data, known, errors, required=strict_loop)
+    check_blockers(data, known, errors)
     check_loop_state(data, errors, halts, required=strict_loop)
     return errors, halts
 
