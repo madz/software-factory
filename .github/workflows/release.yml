@@ -1,0 +1,81 @@
+# Publishes a release only when a person selects Run workflow. See CONTRIBUTING.md.
+name: Release
+run-name: Release ${{ inputs.version }}
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, such as v2.0.0
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python3 -m unittest discover -s tests -v
+      - run: python3 tools/check.py check-run examples/snapshot.json
+      - run: python3 tools/check.py check-merge examples/snapshot.json
+      - run: python3 tools/check.py check-loop examples/snapshot.json
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Check the version and notes
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Use a version such as v2.0.0"; exit 1; }
+          notes="docs/releases/$VERSION.md"
+          [[ -f "$notes" ]] || { echo "::error::Add $notes first"; exit 1; }
+          [[ "$(head -n 1 "$notes")" == "# "* ]] || { echo "::error::Start $notes with a title line"; exit 1; }
+      - name: Build twice and compare
+        run: |
+          python3 tools/package.py
+          mv dist "$RUNNER_TEMP/first"
+          python3 tools/package.py
+          diff -r dist "$RUNNER_TEMP/first"
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          existing=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
+          tags=$(gh api --paginate "repos/$GH_REPO/tags" --jq '.[].name')
+          if grep -qxF "$VERSION" <<< "$existing"$'\n'"$tags"; then
+            echo "::error::A release, draft or tag named $VERSION exists. Publish it or delete it first."
+            exit 1
+          fi
+          notes="docs/releases/$VERSION.md"
+          tail -n +2 "$notes" > "$RUNNER_TEMP/notes.md"
+          # Remove only the draft made by this run if a later check fails.
+          trap 'gh release delete "$VERSION" --yes' ERR
+          gh release create "$VERSION" --draft --target "$GITHUB_SHA" \
+            --title "$(head -n 1 "$notes" | cut -c 3-)" --notes-file "$RUNNER_TEMP/notes.md" \
+            dist/software-factory-pack.zip dist/software-factory.zip dist/software-factory.md dist/SHA256SUMS
+          gh release download "$VERSION" --dir "$RUNNER_TEMP/download"
+          diff -r dist "$RUNNER_TEMP/download"
+          trap - ERR
+          gh release edit "$VERSION" --draft=false --latest
