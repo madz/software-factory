@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import subprocess
 import sys
 import tempfile
 import time
@@ -469,13 +470,27 @@ def write_index(sources, index, *, history=False):
     replace_file(index, page.encode("utf-8", "backslashreplace"))
 
 
-def watch(source, output, interval=1.0, history=False):
+def open_board(output):
+    path = str(output.resolve())
+    if sys.platform == "win32":
+        os.startfile(path)
+    else:
+        opener = "/usr/bin/open" if sys.platform == "darwin" else "xdg-open"
+        subprocess.run([opener, path], check=True, timeout=10)
+
+
+def watch(source, output, interval=1.0, history=False, launch=False):
     last = source.read_bytes()
     write_board(source, output, live=True, raw=last, history=history)
     good = last
     print(f"Watching {source}. Open {output}. Press Ctrl-C to stop.", flush=True)
     warned = None
     try:
+        if launch:
+            try:
+                open_board(output)
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f"Could not open browser: {error}. Open {output} manually.", file=sys.stderr)
         while True:
             time.sleep(interval)
             try:
@@ -505,6 +520,8 @@ def main():
     parser.add_argument("--history", action="store_true",
                         help="append changes to <snapshot name>.events.jsonl for the timeline")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true",
+                      help="watch with history and open the board once in the default browser")
     mode.add_argument("--watch", action="store_true", help="rebuild when the snapshot changes")
     mode.add_argument("--public", action="store_true",
                       help="print a Markdown summary without private details; write no file")
@@ -518,15 +535,17 @@ def main():
         parser.error("--public writes no files, so it cannot record history")
     source = args.snapshot[0]
     output = args.output or source.with_suffix(".board.html")
+    if args.live and output.suffix.lower() != ".html":
+        parser.error("--live requires an .html output")
     try:
         if args.public:
             sys.stdout.buffer.write(public_summary(load(source)).encode("utf-8"))
         elif args.index:
             write_index(args.snapshot, args.index, history=args.history)
             print(f"Index written to {args.index}. Private run records: redact before sharing.")
-        elif args.watch:
+        elif args.watch or args.live:
             signal.signal(signal.SIGTERM, signal.default_int_handler)
-            watch(source, output, history=args.history)
+            watch(source, output, history=args.history or args.live, launch=args.live)
         else:
             write_board(source, output, history=args.history)
             print(f"Board written to {output}. Private run record: redact before sharing.")

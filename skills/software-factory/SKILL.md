@@ -23,7 +23,13 @@ Only the coordinator posts. At meaningful milestones, blockers, handoffs, PR pub
 
 ## Show progress
 
-Once a run ledger exists, show the user where the run stands at each stage change, blocker and stop. If Python is available, run `scripts/board.py` from this skill's folder (`tools/board.py` in a source checkout) as `python3 <path>/board.py <ledger.json> --history` and share the path of the HTML board. History records changes beside the ledger for the timeline. Use `--index runs.html` with several ledgers. Do not install anything or start `--watch` unless the user asks. Otherwise give a compact text table of stage or task, status, owner and what it waits for. The board is a private view of the ledger. It proves nothing and does not replace the completion gate. Never post the board, ledger or history publicly. For an issue update, `--public` prints statuses and counts only. Read it before posting.
+On every start or resume, create or reuse the private JSON ledger at intake with a stable run ID. **Show the live progress board by default** unless the user opts out. Before design or grilling, run `python3 scripts/board.py <ledger.json> --live` from this skill's folder (`tools/board.py` in a source checkout) in a managed background session. Use an absolute ledger path. This records timeline history, watches for changes and opens the local HTML once in the default browser. Share the board path. Respect host permissions.
+
+Use one watcher per ledger. On resume, reuse an active watcher and open its board once. Update the ledger at each meaningful change, blocker and stop. Let the watcher render the final change before stopping it with Ctrl-C at completion, cancellation or handoff. Preserve the board and history. Avoid one-shot builds while watching.
+
+If browser access is unavailable, use `--history --watch` and share the private file. If watching is unavailable, rebuild with `--history` at each checkpoint. Without scripts or Python 3.10+, show a text table of stages, tasks, status, owners and blockers at each checkpoint. Do not install dependencies automatically. Use `--index runs.html` for several ledgers.
+
+The board is a private view of the ledger. It proves nothing and does not replace the completion gate. Never post the board, ledger or history publicly. For an issue update, `--public` prints statuses and counts only. Read it before posting.
 
 Notes copied from the board are user feedback when the user pastes them. Check the revision they name against the current one and answer every item. Route a correction through the repair loop. Return a changed behavior, criterion or scope to `factory-design`. "Looks good" on a task is not approval of a design, promotion or merge.
 
