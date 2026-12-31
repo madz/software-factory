@@ -189,10 +189,12 @@ const children = new Map(run.tasks.map(task => [task.id, []]));
 for (const task of run.tasks) for (const dep of task.depends_on) if (children.has(dep)) children.get(dep).push(task.id);
 
 // Storage can be unavailable for local files. The board still works for the visit.
-const KEY = `factory-board:${location.pathname}:${run.title}:${run.base}`;
+const legacyKey = `factory-board:${location.pathname}:${run.title}:${run.base}`;
+const KEY = run.explicit_run_id ? `factory-board-run:${location.pathname}:${run.run_id}` : legacyKey;
+let saved = false;
 let state = { selected:null, view:innerWidth < 700 ? "list" : "graph", statuses:[], query:"", paused:false, reviews:{}, seen:null, changedOnly:false };
-try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* keep defaults */ }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* visit only */ } }
+try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(legacyKey) ?? "{}") }; } catch { /* keep defaults */ }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); saved = true; } catch { saved = false; } }
 if (!tasks.has(state.selected)) state.selected = null;
 state.statuses = state.statuses.filter(status => run.tasks.some(task => task.status === status));
 
@@ -502,7 +504,7 @@ function drawBar() {
   const count = reviewCount();
   regions.bar.replaceChildren(
     h("span", { class:"muted" }, count ? `${count} review ${count === 1 ? "note" : "notes"}. Notes stay in this browser and are not an approval.` : "Select a task to add a review note."),
-    ...(run.live || (run.resumable && state.paused) ? [h("button", { "data-key":"pause", "aria-pressed":String(state.paused), onclick:() => { state.paused = !state.paused; redraw(); if (!run.live) refreshBoard(); } }, state.paused ? "Refresh is paused" : "Pause refresh")] : []),
+    ...(run.live || run.resumable ? [h("button", { "data-key":"pause", "aria-pressed":String(state.paused), onclick:() => { state.paused = !state.paused; redraw(); if (!state.paused) refreshBoard(); } }, state.paused ? "Refresh is paused" : "Pause refresh")] : []),
     h("button", { "data-key":"seen", disabled:!run.tasks.length, title:"Save the present status, so that the board can show later changes. This is not an approval.",
       onclick:() => { state.seen = snapshot(); state.changedOnly = false; redraw(); regions.bar.querySelector(".muted").textContent = announcer.textContent = "Marked as reviewed. Later changes will show here. This is not an approval."; } }, "Mark as reviewed"),
     h("button", { "data-key":"clear", disabled:!count, onclick:event => {
@@ -519,13 +521,14 @@ redraw();
 document.addEventListener("keydown", event => { if (event.key === "Escape" && !fallback.open && state.selected && event.target.tagName !== "INPUT") { const id = state.selected; select(null); focusKey(`task:${id}`); } });
 
 // Watch mode rewrites this file. A local page cannot fetch it, so it reloads itself.
-if (run.live) {
+if (run.live || run.resumable) {
   let focus = null;
   try { focus = sessionStorage.getItem(`${KEY}:focus`); sessionStorage.removeItem(`${KEY}:focus`); } catch { /* optional */ }
   if (focus) focusKey(focus);
 }
 function refreshBoard() {
   const field = ["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName);
+  if (!saved && reviewCount()) return;
   if (state.paused || field || confirmClear || fallback.open || document.hidden || String(getSelection())) return;
   try { sessionStorage.setItem(`${KEY}:focus`, document.activeElement?.getAttribute?.("data-key") || ""); } catch { /* optional */ }
   location.reload();
@@ -533,8 +536,9 @@ function refreshBoard() {
 if (run.live) {
   setInterval(refreshBoard, 5000);
 } else if (run.resumable) {
-  // A stopped watcher leaves a static page. Recheck it when returning to
-  // this tab, without polling in the background or touching review drafts.
+  // An already-visible tab gets no focus event when the watcher restarts.
+  // Only previously watched boards check for a restart. Snapshots stay static.
+  setInterval(refreshBoard, 10000);
   let leftWindow = false;
   window.addEventListener("blur", () => { leftWindow = true; });
   window.addEventListener("focus", () => {
