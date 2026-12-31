@@ -1,5 +1,6 @@
 """Turn a run record into one offline HTML progress board. A view, not a gate."""
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from html import escape
 import json
@@ -243,8 +244,8 @@ def parse(raw, fallback_time=""):
     return model
 
 
-def render(model, *, events=(), damaged=0, live=False):
-    model = {**model, "events": list(events), "damaged_events": damaged, "live": live}
+def render(model, *, events=(), damaged=0, live=False, resumable=False):
+    model = {**model, "events": list(events), "damaged_events": damaged, "live": live, "resumable": resumable}
     payload = json.dumps(model, sort_keys=True)  # ASCII output also escapes U+2028/2029.
     for char in "<>&":
         payload = payload.replace(char, f"\\u{ord(char):04x}")
@@ -369,14 +370,14 @@ def load(source, raw=None):
     return parse(raw, modified.strftime("%Y-%m-%dT%H:%M:%SZ"))
 
 
-def write_board(source, output, *, live=False, raw=None, history=False):
+def write_board(source, output, *, live=False, raw=None, history=False, resumable=False):
     model = load(source, raw)
     check_output(source, output)
     log = source.with_suffix(".events.jsonl")
     if history:
         append_history(log, model)
     events, damaged = read_events(log, model["run_id"])
-    replace_file(output, render(model, events=events, damaged=damaged, live=live))
+    replace_file(output, render(model, events=events, damaged=damaged, live=live, resumable=resumable))
     return model
 
 
@@ -479,6 +480,35 @@ def open_board(output):
         subprocess.run([opener, path], check=True, timeout=10)
 
 
+@contextmanager
+def watcher_slot(source):
+    # Keep a stable inode even when the ledger is replaced atomically. The OS
+    # releases the advisory lock on exit, including after an interrupted run.
+    path = source.resolve().with_suffix(".watch.lock")
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError(f"invalid watcher lock: {path}")
+    with path.open("a+b") as handle:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except (BlockingIOError, PermissionError):
+            yield False
+        else:
+            yield True
+
+
+def try_open(output):
+    try:
+        open_board(output)
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"Could not open browser: {error}. Open {output} manually.", file=sys.stderr)
+
+
 def watch(source, output, interval=1.0, history=False, launch=False):
     last = source.read_bytes()
     write_board(source, output, live=True, raw=last, history=history)
@@ -487,10 +517,7 @@ def watch(source, output, interval=1.0, history=False, launch=False):
     warned = None
     try:
         if launch:
-            try:
-                open_board(output)
-            except (OSError, subprocess.SubprocessError) as error:
-                print(f"Could not open browser: {error}. Open {output} manually.", file=sys.stderr)
+            try_open(output)
         while True:
             time.sleep(interval)
             try:
@@ -508,8 +535,8 @@ def watch(source, output, interval=1.0, history=False, launch=False):
                     print(f"Kept the last good board: {error}", file=sys.stderr, flush=True)
     except KeyboardInterrupt:
         if source.exists():
-            write_board(source, output, raw=good)
-        print("Stopped. The board no longer refreshes.")
+            write_board(source, output, raw=good, resumable=True)
+        print("Stopped watching. History preserved.")
 
 
 def main():
@@ -520,6 +547,9 @@ def main():
     parser.add_argument("--history", action="store_true",
                         help="append changes to <snapshot name>.events.jsonl for the timeline")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--board-url", action="store_true", help="print the exact local board URL only")
+    mode.add_argument("--resume", choices=("open", "closed", "unknown"),
+                      help="watch with history using the host's tab check. Only closed opens a tab")
     mode.add_argument("--live", action="store_true",
                       help="watch with history and open the board once in the default browser")
     mode.add_argument("--watch", action="store_true", help="rebuild when the snapshot changes")
@@ -535,17 +565,27 @@ def main():
         parser.error("--public writes no files, so it cannot record history")
     source = args.snapshot[0]
     output = args.output or source.with_suffix(".board.html")
-    if args.live and output.suffix.lower() != ".html":
-        parser.error("--live requires an .html output")
+    if (args.live or args.resume) and output.suffix.lower() != ".html":
+        parser.error("--live and --resume require an .html output")
     try:
-        if args.public:
+        if args.board_url:
+            print(output.resolve().as_uri())
+        elif args.public:
             sys.stdout.buffer.write(public_summary(load(source)).encode("utf-8"))
         elif args.index:
             write_index(args.snapshot, args.index, history=args.history)
             print(f"Index written to {args.index}. Private run records: redact before sharing.")
-        elif args.watch or args.live:
-            signal.signal(signal.SIGTERM, signal.default_int_handler)
-            watch(source, output, history=args.history or args.live, launch=args.live)
+        elif args.watch or args.live or args.resume:
+            with watcher_slot(source) as acquired:
+                if not acquired:
+                    print(f"Already watching {source}. Reuse the existing watcher.")
+                    if args.resume == "closed" and output.exists():
+                        check_output(source, output)
+                        try_open(output)
+                    return 0
+                signal.signal(signal.SIGTERM, signal.default_int_handler)
+                watch(source, output, history=args.history or args.live or bool(args.resume),
+                      launch=args.live or args.resume == "closed")
         else:
             write_board(source, output, history=args.history)
             print(f"Board written to {output}. Private run record: redact before sharing.")
