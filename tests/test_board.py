@@ -111,6 +111,10 @@ class Model(unittest.TestCase):
         self.assertEqual(embedded(page)["title"], attack)
         self.assertNotIn(b"innerHTML", page)
 
+    def test_title_fallback_is_not_an_explicit_run_id(self):
+        self.assertFalse(build_model({"title": "Same"})["explicit_run_id"])
+        self.assertTrue(build_model({"title": "Same", "run_id": "Same"})["explicit_run_id"])
+
     @unittest.skipUnless(shutil.which("node"), "Node.js needed to exercise board timers")
     def test_refresh_timers(self):
         subprocess.run(["node", "tests/board_refresh.js"], check=True)

@@ -226,6 +226,7 @@ def build_model(data):
     return {
         "title": text(data, "title") or "Software Factory run",
         "run_id": text(data, "run_id") or text(data, "title"),
+        "explicit_run_id": bool(text(data, "run_id")),
         "labels": LABELS, "findings": findings, "blockers": blockers,
         "scope": text(data, "scope"), "base": text(data, "base"), "head": text(data, "head"),
         "updated": text(data, "updated_at"),

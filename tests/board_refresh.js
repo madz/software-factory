@@ -42,3 +42,13 @@ for (const [run, delay] of [[{resumable:true}, 10000], [{live:true}, 5000]]) {
   tick();
   assert.equal(c.reloads, 1);
 }
+
+// Title-only boards still need the base revision to isolate browser notes.
+const keys = html.slice(html.indexOf("const legacyKey"), html.indexOf("let saved ="));
+function storageKey(run) {
+  return vm.runInNewContext(keys + "\nKEY", {run, location: {pathname: "/run.html"}});
+}
+const implicit = {run_id: "A", title: "A", base: "v1", explicit_run_id: false};
+assert.notEqual(storageKey(implicit), storageKey({...implicit, base:"v2"}));
+const stable = {...implicit, explicit_run_id: true};
+assert.equal(storageKey(stable), storageKey({...stable, title:"B"}));

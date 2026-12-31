@@ -190,7 +190,7 @@ for (const task of run.tasks) for (const dep of task.depends_on) if (children.ha
 
 // Storage can be unavailable for local files. The board still works for the visit.
 const legacyKey = `factory-board:${location.pathname}:${run.title}:${run.base}`;
-const KEY = run.run_id ? `factory-board-run:${location.pathname}:${run.run_id}` : legacyKey;
+const KEY = run.explicit_run_id ? `factory-board-run:${location.pathname}:${run.run_id}` : legacyKey;
 let saved = false;
 let state = { selected:null, view:innerWidth < 700 ? "list" : "graph", statuses:[], query:"", paused:false, reviews:{}, seen:null, changedOnly:false };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(legacyKey) ?? "{}") }; } catch { /* keep defaults */ }
