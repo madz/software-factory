@@ -38,6 +38,7 @@ Use UTF-8 JSON. Name every required field as in the example. Do not supply guess
 ## See the run as a progress board
 
 ```sh
+python3 tools/board.py .factory/run.json --live       # default for assistant runs, watch with history and open once
 python3 tools/board.py .factory/run.json              # writes .factory/run.board.html
 python3 tools/board.py .factory/run.json --watch      # rebuilds it on each change until Ctrl-C
 python3 tools/board.py .factory/run.json --history    # also records changes for the timeline
@@ -45,7 +46,7 @@ python3 tools/board.py .factory/run.json --history    # also records changes for
 
 An installed pack contains the same tools in the `software-factory` skill folder. For example, use `python3 .claude/skills/software-factory/scripts/board.py` or `python3 .agents/skills/software-factory/scripts/board.py` from the project root. The Markdown edition has no scripts.
 
-Open the HTML file in a browser. It works offline and shows the stages, a task dependency graph, a task list, the criteria and the same open items as `check-loop`. Try the fictional [example board](../examples/board.html), built from [run-in-progress.json](../examples/run-in-progress.json). Use `-o` to choose another output file.
+The assistant starts the board when a run starts or resumes. Installation alone opens nothing. Say “no board” to opt out. Manual commands without flags still write a single snapshot. Use `--history --watch` for live updates without opening a browser. If opening fails, the watcher continues. Open the printed HTML path in a browser. It works offline and shows the stages, a task dependency graph, a task list, the criteria and the same open items as `check-loop`. Try the fictional [example board](../examples/board.html), built from [run-in-progress.json](../examples/run-in-progress.json). Use `-o` to choose another output file.
 
 Select a task to see its owner, files, blockers and evidence. Mark it **Looks good**, **Question** or **Change request**, add a note, then choose **Copy review** and paste the message to your assistant. Notes stay in that browser. They never change the run record and are not an approval.
 

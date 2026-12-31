@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 from tools.board import (LABELS, append_history, build_model, parse, public_summary,
                          read_events, render)
@@ -268,6 +269,30 @@ class CommandLine(unittest.TestCase):
                 return
             time.sleep(0.05)
         self.fail("timed out")
+
+    def test_live_opens_once_after_render_and_keeps_history_without_browser(self):
+        from tools import board
+        self.run_file.write_text('{"title":"One"}')
+        def unavailable(_):
+            self.assertTrue(embedded(self.board.read_bytes())["live"])
+            self.run_file.write_text('{"title":"Two"}')
+            raise OSError("no desktop")
+
+        with patch.object(sys, "argv", ["board.py", str(self.run_file), "--live"]), \
+                patch.object(board, "open_board", side_effect=unavailable) as launch, \
+                patch.object(time, "sleep", side_effect=[None, KeyboardInterrupt]), \
+                patch.object(signal, "signal"), patch.object(sys, "stderr") as errors:
+            board.main()
+            launch.assert_called_once_with(self.board)
+            self.assertIn("no desktop", str(errors.write.call_args_list))
+        model = embedded(self.board.read_bytes())
+        self.assertFalse(model["live"])
+        self.assertEqual(model["title"], "Two")
+        self.assertTrue(self.run_file.with_suffix(".events.jsonl").stat().st_size)
+
+    def test_live_rejects_public_and_non_html_output(self):
+        self.assertEqual(self.invoke("{}", "--live", "--public"), 2)
+        self.assertEqual(self.invoke("{}", "--live", "-o", str(self.dir / "bad.command")), 2)
 
     @unittest.skipIf(sys.platform == "win32", "POSIX signals")
     def test_watch_updates_keeps_last_good_board_and_stops(self):

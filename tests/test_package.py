@@ -52,6 +52,8 @@ class Packaging(unittest.TestCase):
                 z.extractall(folder)
             self.assertEqual(len(list(folder.rglob("SKILL.md"))), count)
             skill = folder / "software-factory"
+            for instructions in (guide, (skill / "SKILL.md").read_text(encoding="utf-8")):
+                self.assertIn("board.py <ledger.json> --live", instructions)
             for f in mandatory + ["references/continuation.md", "references/issue-tracking.md",
                                   "references/completion-loop.md"]:
                 source = Path(f) if f in mandatory else Path("skills/software-factory") / f

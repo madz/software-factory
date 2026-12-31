@@ -151,10 +151,12 @@ The progress board shows the stage a run has reached, which tasks depend on each
 
 ![Progress board with stages, a task dependency graph and the details of a task that needs correction.](examples/proof/board.png)
 
-Ask your assistant to show the board, or build it yourself with Python 3.10 or newer. This example uses a Claude Code project install. For Antigravity and Codex, replace `.claude` with `.agents`.
+When you start or resume a run, the assistant opens the board once in your default browser and records timeline history as you work. Say “no board” to skip it. Hosts without browser access can share the file. Without the scripts or Python 3.10+, you get a text summary.
+
+To start it manually, use the command below. This example uses a Claude Code project install. For Antigravity and Codex, replace `.claude` with `.agents`.
 
 ```sh
-python3 .claude/skills/software-factory/scripts/board.py .factory/run.json --history --watch
+python3 .claude/skills/software-factory/scripts/board.py .factory/run.json --live
 ```
 
 It is one offline HTML file with no server. You can also [print a public summary or list several runs](docs/checks.md#share-a-public-summary). Without Python, ask your assistant for progress and it replies with a text table. [Learn about the board](docs/checks.md#see-the-run-as-a-progress-board) · [Download the example](examples/board.html)
