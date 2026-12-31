@@ -151,7 +151,7 @@ The progress board shows the stage a run has reached, which tasks depend on each
 
 ![Progress board with stages, a task dependency graph and the details of a task that needs correction.](examples/proof/board.png)
 
-When you start or resume a run, the assistant opens the board once in your default browser and records timeline history as you work. Say “no board” to skip it. Hosts without browser access can share the file. Without the scripts or Python 3.10+, you get a text summary.
+New runs open the board in your default browser and record timeline history. On resume, the assistant reuses the matching tab or opens one if it was closed. If it cannot check tabs, it shares the link and keeps recording history. Say “no board” to skip it. Hosts without browser access can share the file. Without the scripts or Python 3.10+, you get a text summary.
 
 To start it manually, use the command below. This example uses a Claude Code project install. For Antigravity and Codex, replace `.claude` with `.agents`.
 

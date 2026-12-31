@@ -23,9 +23,15 @@ Only the coordinator posts. At meaningful milestones, blockers, handoffs, PR pub
 
 ## Show progress
 
-On every start or resume, create or reuse the private JSON ledger at intake with a stable run ID. **Show the live progress board by default** unless the user opts out. Before design or grilling, run `python3 scripts/board.py <ledger.json> --live` from this skill's folder (`tools/board.py` in a source checkout) in a managed background session. Use an absolute ledger path. This records timeline history, watches for changes and opens the local HTML once in the default browser. Share the board path. Respect host permissions.
+On every start or resume, create or reuse the private JSON ledger at intake with a stable run ID. **Show the live progress board by default** unless the user opts out. Use the same absolute ledger path and output path throughout. Run the commands below from this skill's folder (`tools/board.py` in a source checkout). Share the private board path. Respect host permissions.
 
-Use one watcher per ledger. On resume, reuse an active watcher and open its board once. Update the ledger at each meaningful change, blocker and stop. Let the watcher render the final change before stopping it with Ctrl-C at completion, cancellation or handoff. Preserve the board and history. Avoid one-shot builds while watching.
+- **New run** — Before design or grilling, start `python3 scripts/board.py <ledger.json> --live` in a managed background session. This watches with history and opens the board once.
+- **Resume or handoff** — Never repeat `--live`. Get the exact URL with `python3 scripts/board.py <ledger.json> --board-url`. Check available browser tabs for that URL, ignoring only a fragment. Do not match by title or filename. Keep unrelated URLs out of logs. If multiple tabs match, prefer the active one and leave the others alone.
+- **Matching tab** — Use `--resume open` instead of `--live`. After the watcher is ready, focus the existing tab with authorized host controls. If restarting a stopped watcher, refresh that same tab when safe. Respect paused refresh and unsaved input. If controls are restricted, tell the user to return to the tab or refresh it once. Never open a replacement.
+- **Confirmed absent** — Use `--resume closed` to open once. **Incomplete or unavailable tab inventory** — Use `--resume unknown` and share the link without launching anything. A failed lookup is not proof of absence.
+- **Active watcher** — Keep its session. Skip starting another watcher. If the tab is confirmed closed, open the existing board once with the host. For an uncertain session the watcher lock prevents a second writer. Preserve the existing ledger, run ID and history.
+
+Update the ledger at each meaningful change, blocker and stop. Let the watcher render the final change before stopping it with Ctrl-C at completion, cancellation or handoff. Preserve the board and history. Avoid one-shot builds while watching.
 
 If browser access is unavailable, use `--history --watch` and share the private file. If watching is unavailable, rebuild with `--history` at each checkpoint. Without scripts or Python 3.10+, show a text table of stages, tasks, status, owners and blockers at each checkpoint. Do not install dependencies automatically. Use `--index runs.html` for several ledgers.
 

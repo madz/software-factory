@@ -9,3 +9,4 @@ dist/
 CONTINUE.md
 .factory/
 .factory-private/
+*.watch.lock

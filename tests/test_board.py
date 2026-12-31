@@ -270,6 +270,30 @@ class CommandLine(unittest.TestCase):
             time.sleep(0.05)
         self.fail("timed out")
 
+    def test_resume_does_not_relaunch_or_duplicate_events(self):
+        from tools import board
+        self.run_file.write_text('{"run_id":"stable","title":"Test"}')
+        log = self.run_file.with_suffix(".events.jsonl")
+        for state in ("closed", "open", "unknown"):
+            with self.subTest(state=state), patch.object(board, "open_board") as launch, \
+                    patch.object(sys, "argv", ["board.py", str(self.run_file), "--resume", state]), \
+                    patch.object(signal, "signal"), patch.object(time, "sleep", side_effect=KeyboardInterrupt):
+                self.assertEqual(board.main(), 0)
+                if state == "closed":
+                    launch.assert_called_once_with(self.board)
+                    original = log.read_bytes()
+                else:
+                    launch.assert_not_called()
+                    self.assertEqual(log.read_bytes(), original)
+                self.assertTrue(embedded(self.board.read_bytes())["resumable"])
+
+    def test_board_url_is_exact_and_read_only(self):
+        target = self.dir / "other folder" / "a#b.html"
+        result = subprocess.run([sys.executable, "tools/board.py", str(self.run_file),
+                                 "--board-url", "-o", str(target)], capture_output=True, text=True)
+        self.assertEqual(result.stdout.strip(), target.resolve().as_uri())
+        self.assertFalse(target.exists())
+
     def test_live_opens_once_after_render_and_keeps_history_without_browser(self):
         from tools import board
         self.run_file.write_text('{"title":"One"}')
@@ -305,6 +329,11 @@ class CommandLine(unittest.TestCase):
                                        stdout=log, stderr=log)
             try:
                 self.wait_for(lambda: board().get("title") == "One" and board()["live"])
+                second = subprocess.run([sys.executable, "tools/board.py", str(self.run_file),
+                                         "--resume", "open"], capture_output=True, text=True, timeout=5)
+                self.assertEqual(second.returncode, 0)
+                self.assertIn("Already watching", second.stdout)
+                self.assertTrue(board()["live"])
                 self.run_file.write_text('{"title":"Two"}')
                 self.wait_for(lambda: board()["title"] == "Two")
                 self.run_file.write_text('{"title":')
