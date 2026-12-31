@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -109,6 +110,10 @@ class Model(unittest.TestCase):
         self.assertEqual(page.count(b"</script>"), 2)
         self.assertEqual(embedded(page)["title"], attack)
         self.assertNotIn(b"innerHTML", page)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js needed to exercise board timers")
+    def test_refresh_timers(self):
+        subprocess.run(["node", "tests/board_refresh.js"], check=True)
 
     def test_example_is_current_and_offline(self):
         page = Path("examples/board.html").read_bytes()
