@@ -26,11 +26,12 @@ For Windows or a setup without scripts, choose one download.
 
 ## Choose models
 
-Every new run starts by detecting the agents and models on your machine and asking which to use for planning, implementation, and verification and review. Name them in the request to skip the question.
+Every new run starts by detecting the agents and models on your machine and listing them by version, newest first. You then pick a model and an effort level for planning, implementation, and verification and review. Hosts with an interactive question tool show choices to pick from. Others ask in chat with a numbered list. Name the models and effort in the request to skip the questions.
 
 ```text
-Use Software Factory on #42, draft only. Plan with Opus, implement with Codex
-on its default model, and verify and review with Opus.
+Use Software Factory on #42, draft only. Plan with Opus on high effort,
+implement with Codex on its default model and effort, and verify and review
+with Opus on high effort.
 ```
 
 Detection never installs anything or signs in. An agent must already be installed and signed in to be offered. Chat-only hosts can offer only the models they expose. The assistant you started keeps coordinating on its own model. See the [model selection procedure](../skills/software-factory/references/model-selection.md) for the commands it uses.

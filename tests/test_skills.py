@@ -80,11 +80,15 @@ class Skills(unittest.TestCase):
         self.assertTrue(source.is_file())
         text = source.read_text(encoding="utf8")
         for keyword in ("read-only", "**Planning**", "**Implementation**", "**Verification and review**",
-                        "defaults", "Never invent", "consent", "silently", "Only one model"):
+                        "defaults", "Never invent", "consent", "silently", "Only one model",
+                        "newest first", "interactive question tool", "Round 1: models", "Round 2: effort",
+                        "Never guess a version", "--effort LEVEL"):
             with self.subTest(keyword=keyword):
                 self.assertIn(keyword, text)
         record = json.loads(re.search(r"```json\n(.*?)\n```", text, re.S).group(1))
         self.assertEqual(set(record["models"]), {"planning", "implementation", "verification_review"})
+        for choice in record["models"].values():
+            self.assertEqual(set(choice), {"agent", "model", "effort"})
         self.assertIn("chosen models", self.manifest("factory-swarm"))
 
     def test_handoff_carries_model_choices(self):
