@@ -1,6 +1,6 @@
 # Software Factory
 
-Describe what you want to change or share a GitHub issue. Your coding assistant asks which AI models to use, grills the idea with sharp questions and improvement suggestions until you're satisfied, shows you a product-matched clickable preview, explains the plan in plain terms, loops until every planned item is built and verified live in a real localhost browser or phone emulator, exports a visual HTML proof report to chat and your GitHub issue, audits the diff, and prepares a **pull request (PR)**.
+Describe what you want to change or share a GitHub issue. Your coding assistant lets you pick the AI models and effort levels to use, grills the idea with sharp questions and improvement suggestions until you're satisfied, shows you a product-matched clickable preview, explains the plan in plain terms, loops until every planned item is built and verified live in a real localhost browser or phone emulator, exports a visual HTML proof report to chat and your GitHub issue, audits the diff, and prepares a **pull request (PR)**.
 
 [Install or update](#install-or-update-software-factory) · [Try it](#start-in-one-minute) · [Choose models](#choose-your-models) · [Meet the skills](#how-the-skills-work-together) · [Flowchart](#how-software-factory-works) · [Switch assistants](#running-out-of-context) · [Uninstall](#uninstall-software-factory)
 
@@ -108,6 +108,8 @@ Open a new session in your project. Try a task without publishing anything.
 Use Software Factory, local only. Let people undo an accidental invoice archive.
 ```
 
+First you [pick the models and effort](#choose-your-models). Reply `defaults` to accept the suggestions and start.
+
 If the task is already tracked on GitHub, replace `#42` with its issue number or link.
 
 ```text
@@ -133,7 +135,17 @@ Before a new run does anything else, it checks which AI agents and models work o
 2. **Pick a model** for planning, implementation, and verification and review.
 3. **Pick an effort level** for each one. You only see the levels that model supports. Higher effort usually means deeper thinking, more time and more of your allowance.
 
-In apps with built-in questions, such as Claude Code, you choose from a list. Elsewhere you reply in chat with the numbers shown. The names below are only an example.
+The list looks like this. The names are made up, and bold marks a model's default effort.
+
+| # | Agent | Model | Version | Effort levels |
+| --- | --- | --- | --- | --- |
+| 1 | This app | Model A | 3.2 | low, **medium**, high, max |
+| 2 | This app | Model A | 3.1 | low, **medium**, high |
+| 3 | Another agent | Model B | not reported | none offered |
+
+In apps with built-in questions, such as Claude Code, you pick from a few choices. To use any other model on the list, type its number. Elsewhere you answer in chat, such as `plan 1 high, build 2 medium, review 1 high`.
+
+Here is one way to split the work.
 
 | Work | What it covers | Example model | Example effort |
 | --- | --- | --- | --- |
@@ -141,7 +153,7 @@ In apps with built-in questions, such as Claude Code, you choose from a list. El
 | **Implementation** | Building and fixes | Codex on its default model | Medium |
 | **Verification and review** | Live checks, proof and code review | Claude Code with Opus | High |
 
-Reply `defaults` to accept the suggestions. To skip the questions, name the models and effort in your request.
+Reply `defaults` to accept the suggestions. To skip the questions, name the models and effort in your request. If you leave out the effort, you are asked for it.
 
 ```text
 Use Software Factory on #42, draft only. Plan with Opus on high effort,
@@ -162,7 +174,7 @@ A **skill** is a set of instructions your assistant follows for a specific job. 
 
 | Skill | What it does for you |
 | --- | --- |
-| [software-factory](skills/software-factory/SKILL.md) | **Coordinates the work.** Asks which models to use, locks the plan, enforces the completion loop, posts progress when allowed and saves where to resume. |
+| [software-factory](skills/software-factory/SKILL.md) | **Coordinates the work.** Asks which models and effort levels to use, locks the plan, enforces the completion loop, posts progress when allowed and saves where to resume. |
 | [factory-grill](skills/factory-grill/SKILL.md) | **Grills the idea or plan.** Runs codebase-grounded decision rounds (`Q` with defaults + proactive `I` improvement ideas) until you're satisfied, then hands off an Agreed Decision Brief. |
 | [factory-design](skills/factory-design/SKILL.md) | **Previews the change.** Inspects your app's real look and layout, freezes criteria and makes a product-matched clickable HTML preview for you to approve. |
 | [factory-plan](skills/factory-plan/SKILL.md) | **Plans in plain English + steps.** Opens with a plain-English summary, then breaks the change into dependency-ordered slices, seed needs and testable proof. |
@@ -201,8 +213,8 @@ The assistant reads your issue and its comments or, with permission, creates one
 ```mermaid
 flowchart TD
     accTitle: From request to confirmed merge
-    accDescr: Choose models, approve the preview, loop through waves, build, boot live E2E verification, review and check the PR until every planned item passes. Fix failures before merging. Pause at any step to switch providers.
-    A(["Task or issue"]) --> M["Choose models"]
+    accDescr: Choose models and effort, approve the preview, loop through waves, build, boot live E2E verification, review and check the PR until every planned item passes. Fix failures before merging. Pause at any step to switch providers.
+    A(["Task or issue"]) --> M["Choose models and effort"]
     M --> Q["Grill idea & suggest<br/>improvements"]
     Q --> B["Try product-matched<br/>preview"]
     B --> C{"You approve?"}
