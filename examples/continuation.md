@@ -11,6 +11,8 @@ First look up example/billing PRs with head example:undo-invoice and base main.
 Do not create another PR. If access is absent, keep the write unknown.
 
 Goal is Undo until dismissal, with Retry after a failed restore. Draft only.
+Models chosen by the user are Claude Code for planning, Codex for
+implementation, and Claude Code for verification and review.
 Reuse https://github.com/example/billing/issues/42. Task INV-42, last
 confirmed update T3-review. The T4 draft link update is pending until
 the PR is verified. Read all issue comments before posting it once.
@@ -46,6 +48,8 @@ The draft write timed out. Check live status only if authorized and available
 for example/billing, head example:undo-invoice, base main. Do not retry.
 
 Goal from #42 is Undo until dismissal, with Retry after a failed restore.
+The user chose Claude Code for planning and review and Codex for implementation.
+Neither runs in this chat. Ask before doing their work with another model.
 Tracker https://github.com/example/billing/issues/42. Last confirmed
 update T3-review, pending T4 draft link. Keep it unsent in this chat.
 An authorized coordinator should check for it before posting once.

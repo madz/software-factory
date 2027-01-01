@@ -57,7 +57,7 @@ class Packaging(unittest.TestCase):
                 for option in ("--board-url", "--resume open", "--resume closed", "--resume unknown"):
                     self.assertIn(option, instructions)
             for f in mandatory + ["references/continuation.md", "references/issue-tracking.md",
-                                  "references/completion-loop.md"]:
+                                  "references/completion-loop.md", "references/model-selection.md"]:
                 source = Path(f) if f in mandatory else Path("skills/software-factory") / f
                 self.assertEqual((skill / f).read_text(encoding="utf-8"), source.read_text(encoding="utf-8"))
                 self.assertIn(source.read_text(encoding="utf-8").strip(), guide)

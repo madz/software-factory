@@ -131,7 +131,7 @@ A **skill** is a set of instructions your assistant follows for a specific job. 
 
 | Skill | What it does for you |
 | --- | --- |
-| [software-factory](skills/software-factory/SKILL.md) | **Coordinates the work.** Locks the plan, enforces the completion loop, posts progress when allowed and saves where to resume. |
+| [software-factory](skills/software-factory/SKILL.md) | **Coordinates the work.** Asks which models to use, locks the plan, enforces the completion loop, posts progress when allowed and saves where to resume. |
 | [factory-grill](skills/factory-grill/SKILL.md) | **Grills the idea or plan.** Runs codebase-grounded decision rounds (`Q` with defaults + proactive `I` improvement ideas) until you're satisfied, then hands off an Agreed Decision Brief. |
 | [factory-design](skills/factory-design/SKILL.md) | **Previews the change.** Inspects your app's real look and layout, freezes criteria and makes a product-matched clickable HTML preview for you to approve. |
 | [factory-plan](skills/factory-plan/SKILL.md) | **Plans in plain English + steps.** Opens with a plain-English summary, then breaks the change into dependency-ordered slices, seed needs and testable proof. |
@@ -170,8 +170,9 @@ The assistant reads your issue and its comments or, with permission, creates one
 ```mermaid
 flowchart TD
     accTitle: From request to confirmed merge
-    accDescr: Approve the preview, loop through waves, build, boot live E2E verification, review and check the PR until every planned item passes. Fix failures before merging. Pause at any step to switch providers.
-    A(["Task or issue"]) --> Q["Grill idea & suggest<br/>improvements"]
+    accDescr: Choose models, approve the preview, loop through waves, build, boot live E2E verification, review and check the PR until every planned item passes. Fix failures before merging. Pause at any step to switch providers.
+    A(["Task or issue"]) --> M["Choose models"]
+    M --> Q["Grill idea & suggest<br/>improvements"]
     Q --> B["Try product-matched<br/>preview"]
     B --> C{"You approve?"}
     C -->|Revise| B
@@ -195,11 +196,12 @@ flowchart TD
     classDef action fill:#edf6fb,stroke:#41738a,color:#18334e
     class A,J bookend
     class C,K,H decision
-    class Q,B,D,E,V,P,F,G,I action
+    class M,Q,B,D,E,V,P,F,G,I action
 ```
 
 The coordinator keeps iterating until every planned task and approved criterion passes on the latest integrated revision. Transient interruptions allow one retry (max 2 attempts); repeated identical failures trip a 3-stall circuit breaker so a blocked run escalates or hands off cleanly instead of looping forever. Merging waits for all required approvals.
 
+- **You choose the models** — Before doing anything else, a new run detects the AI agents and models on your machine and asks which to use for planning, implementation, and verification and review. Say `defaults` to accept its suggestions, or name models in your request to skip the question. Picking another provider’s agent shares the relevant project files with it. [See how detection works](skills/software-factory/references/model-selection.md).
 - **Decision-tree grilling (`factory-grill`)** — Before building a mockup (or anytime you want to stress-test a plan), inspects your repo first, runs quick rounds of frontier questions (`Q` with recommended defaults) plus proactive codebase-grounded improvement ideas (`I` with impact/effort), supports fast-track shortcuts (`"accept all defaults"`, `"skip grill"`), and hands an Agreed Decision Brief straight to `factory-design` so nothing is asked twice.
 - **Strict completion loop** — Once approved, planned tasks and criteria are frozen; nothing is quietly dropped or deferred as follow-up. Wire `check.py check-loop .factory/run.json` from the skill's `scripts` folder into host stop hooks for a deterministic exit gate ([details](docs/checks.md#wiring-check-loop-as-a-deterministic-stop-hook)).
 - **Live E2E verification (`factory-verify`)** — Runs end-to-end checks interactively in a **real localhost browser or phone emulator/simulator** connected to a local Firebase Emulator, local server or explicitly authorized staging server (rather than relying solely on headless or script-only checks), hard-aborts on production endpoints or live prod credentials, seeds deterministic data, validates real flows plus hard-reload backend persistence and holdout edge cases, and tears down cleanly. Target repos can optionally add a `factory.json` contract ([example](examples/e2e-verify.md)).

@@ -11,6 +11,7 @@ ROLES = ("factory-grill", "factory-design", "factory-plan", "factory-swarm",
          "factory-pr", "factory-merge")
 SCRIPTS = ("board.html", "board.py", "check.py")  # Also listed in install.py.
 REFERENCES = {
+    "model selection procedure": "references/model-selection.md",
     "issue tracking procedure": "references/issue-tracking.md",
     "completion loop procedure": "references/completion-loop.md",
     "continuation procedure": "references/continuation.md",
