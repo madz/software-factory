@@ -1,4 +1,5 @@
 """Distribution contracts. Evaluate model decisions separately with scenarios.md."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -68,6 +69,28 @@ class Skills(unittest.TestCase):
         text = source.read_text(encoding="utf8")
         self.assertIn("check-loop", text)
         self.assertIn("circuit breaker", text.lower())
+
+    def test_models_are_chosen_before_any_other_step(self):
+        skill = self.manifest("software-factory")
+        link = "references/model-selection.md"
+        self.assertIn(link, re.findall(r"\]\(([^)]+)\)", skill))
+        headings = re.findall(r"^## (.+)$", skill, re.M)
+        self.assertEqual(headings[:2], ["Choose models first", "Start or resume"])
+        source = Path("skills/software-factory", link)
+        self.assertTrue(source.is_file())
+        text = source.read_text(encoding="utf8")
+        for keyword in ("read-only", "**Planning**", "**Implementation**", "**Verification and review**",
+                        "defaults", "Never invent", "consent", "silently", "Only one model"):
+            with self.subTest(keyword=keyword):
+                self.assertIn(keyword, text)
+        record = json.loads(re.search(r"```json\n(.*?)\n```", text, re.S).group(1))
+        self.assertEqual(set(record["models"]), {"planning", "implementation", "verification_review"})
+        self.assertIn("chosen models", self.manifest("factory-swarm"))
+
+    def test_handoff_carries_model_choices(self):
+        source = Path("skills/software-factory/references/continuation.md")
+        for prompt in re.findall(r"```text\n(.*?)\n```", source.read_text(encoding="utf8"), re.S):
+            self.assertIn("Models [", prompt)
 
     def test_verify_skill_covers_isolation_seeding_and_teardown(self):
         body = self.manifest("factory-verify").lower()

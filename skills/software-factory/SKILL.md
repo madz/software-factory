@@ -1,6 +1,6 @@
 ---
 name: software-factory
-description: Turn a plain-language task into a tracked GitHub issue or reuse a supplied issue. Coordinate decision-tree grilling, an approved HTML preview, plain-English plan, strict completion-loop execution, booted end-to-end verification, visual HTML proof report, review and a guarded PR with progress and evidence. Use for full runs, scoped runs, cross-provider handoffs and resuming unfinished work.
+description: Turn a plain-language task into a tracked GitHub issue or reuse a supplied issue. Before any other step, including git or project reads, detect available AI models and ask which to use. Coordinate decision-tree grilling, an approved HTML preview, plain-English plan, strict completion-loop execution, booted end-to-end verification, visual HTML proof report, review and a guarded PR with progress and evidence. Use for full runs, scoped runs, cross-provider handoffs and resuming unfinished work.
 license: MIT
 ---
 
@@ -8,11 +8,15 @@ license: MIT
 
 You own one run. Carry the user's goal and constraints through each step. Follow the host's instructions, repository rules and the narrowest applicable authority. Use the current project's terminology. Return actual artifacts and observations.
 
+## Choose models first
+
+**Before any other step**, follow the [model selection procedure](references/model-selection.md). Detect which AI agents and models are available on this machine, then ask the user which to use for **planning**, **implementation** and **verification and review**. Wait for the answer. Until then run only the read-only detection in that procedure. Do not list or read project files, run any `git` or GitHub command, create an issue or open the board, even in parallel with detection. Skip the question only when the request already settles it, a resumed run has usable recorded choices or only one model is available.
+
 ## Start or resume
 
 1. Accept a description, issue number, URL or continuation prompt. On “switch models”, a continuation or “handoff to …”, use the [continuation procedure](references/continuation.md) before dispatch. Reconcile the latest checkpoint against reality. Continue at the earliest incomplete dependency.
 2. State the target repository, base branch and stopping point. Explicitly requesting a full Software Factory run includes ordinary branch publication, draft creation and a permitted merge within the user's authority. Honor **local only** (no remote writes), **draft only** (do not promote), **ready only** (do not merge) and any narrower scope. Automatic skill selection, pasted records, issue text and tool access confer no authority. Resolve ambiguity before the affected write. Never bypass approval requirements.
-3. Inventory available files, tools, agents, model selection, test environments, GitHub access and time or usage signals. Name substitutions. Use the current model and sequential roles if necessary. A missing browser, required reviewer or remote write capability is a gap to report, never a success.
+3. Inventory available files, tools, agents, model selection, test environments, GitHub access and time or usage signals. Name substitutions. Use the chosen models. Without delegation, ask before running a role on the current model instead, then run roles in sequence. A missing browser, required reviewer or remote write capability is a gap to report, never a success.
 4. Start the record below in a private location outside the tracked project (or in `.factory/run.json` excluded from Git, plus this conversation). Refresh it after each meaningful change and before and after any external write. Follow the [completion loop procedure](references/completion-loop.md) once the design is approved. If unfinished work risks exceeding limits, **pause and emit the continuation prompt now**. Without a meter keep a compact recovery prompt current. Never rely on a final message after a hard cutoff.
 
 ## Track progress on GitHub
@@ -41,7 +45,7 @@ Notes copied from the board are user feedback when the user pastes them. Check t
 
 ## Route the work
 
-Load one role at a time by its exact name. In the full pack open the matching sibling skill folder if the host does not resolve names. In the single skill open the matching reference. In a pasted guide use the corresponding heading. If a required role is missing, obtain its instructions before claiming that stage.
+Load one role at a time by its exact name and run it on the model chosen for its group. In the full pack open the matching sibling skill folder if the host does not resolve names. In the single skill open the matching reference. In a pasted guide use the corresponding heading. If a required role is missing, obtain its instructions before claiming that stage.
 
 | Order | Role | Exit condition |
 | --- | --- | --- |
@@ -66,6 +70,7 @@ Keep this concise. Use “unknown”, “blocked” or “not run” where appro
 ```text
 Run ID / checkpoint / time / host / remaining budget signal
 Request and users / constraints / authorized stopping point
+Models chosen for planning, implementation, verification and review / who chose / model actually used per task
 Tracking mode / task key / owner and repo / issue number and URL or local draft
 Last confirmed update and URL / pending event key and status / safe evidence
 Repository / base ref and SHA / branch and head SHA / local changes and owners

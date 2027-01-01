@@ -20,7 +20,7 @@ git diff --exit-code examples/board.html
 python3 tools/package.py
 ```
 
-The tests build twice in a temporary folder, compare hashes, extract both archives and compare the role bodies and all three coordinator references against their sources. A synthetic private checkpoint checks that arbitrary files do not enter the archives.
+The tests build twice in a temporary folder, compare hashes, extract both archives and compare the role bodies and all four coordinator references against their sources. A synthetic private checkpoint checks that arbitrary files do not enter the archives.
 
 ## First release observations · 15 December 2026
 
@@ -53,6 +53,10 @@ The independent review identified an existing-branch update gap, a missing recor
 ## Decision-tree grilling, high-fidelity mockups and real-surface E2E
 
 [Scenarios 25–27](../tests/scenarios.md) cover product-matched HTML mockups in `factory-design`, real localhost browser / phone emulator E2E execution in `factory-verify`, and decision-tree grilling with proactive improvement ideas (`factory-grill`). Automated tests verify the 11-skill pack, backward-compatible 8-, 9- and 10-skill → 11-skill upgrades in `tools/install.py`, `execution_surface` / `backend_target` validation in `tools/check.py`, and reproducible packaging across all three editions.
+
+## Model selection
+
+[Scenarios 31–34](../tests/scenarios.md) cover detection, the question, recorded choices and unavailable models. Automated tests check that the step comes first, that all editions include the procedure and that both handoff prompts carry the choices. On Windows, one-word prompts sent with the documented commands returned a reply from Claude Code, Codex and Antigravity. In three Claude Code trials with the skill loaded as by a slash command, detection and the question came before any project access. When told to open the skill file by path instead, two of three Claude Code trials ran a `git` command alongside that first read. Two Codex trials asked first. Full runs split across providers were not tested.
 
 ## Progress board
 

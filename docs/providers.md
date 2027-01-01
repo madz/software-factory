@@ -24,6 +24,17 @@ For Windows or a setup without scripts, choose one download.
 | [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) | Where enabled, choose Plugins → Skills → Add → Upload and use `software-factory.zip`. If unavailable, attach or paste `software-factory.md` followed by a request. Confirm repository and browser access before claiming a result. |
 | Other tools | Load the pasted guide or the single folder. Map the roles to the host's tool and model controls. State limitations before using sequential execution. |
 
+## Choose models
+
+Every new run starts by detecting the agents and models on your machine and asking which to use for planning, implementation, and verification and review. Name them in the request to skip the question.
+
+```text
+Use Software Factory on #42, draft only. Plan with Opus, implement with Codex
+on its default model, and verify and review with Opus.
+```
+
+Detection never installs anything or signs in. An agent must already be installed and signed in to be offered. Chat-only hosts can offer only the models they expose. The assistant you started keeps coordinating on its own model. See the [model selection procedure](../skills/software-factory/references/model-selection.md) for the commands it uses.
+
 ## Optional stop-hook & target-repo contracts
 
 - **Completion gate stop hook**: If your host supports turn-end hooks (such as Claude Code `Stop` hooks or a shell loop wrapper), run `check-loop` with the installed `software-factory/scripts/check.py` (or `python3 tools/check.py check-loop .factory/run.json` in a checkout). Treat exit `0` as done, exit `1` as continue with the reported missing items, and exit `3` as an explicit stall/blocker halt. See [optional checks](checks.md#wiring-check-loop-as-a-deterministic-stop-hook).

@@ -32,6 +32,8 @@ Use Software Factory, draft only. Let people undo an accidental invoice
 archive from the invoice list. Keep the existing archive screen working.
 ```
 
+Before it looks at the project, the assistant checks which AI agents and models work on your machine. It asks which to use for planning, for implementation, and for verification and review. Say `defaults` to accept its suggestions, or name models in your request. Your choices last for that run, including after a handoff. If one stops working, the assistant asks you for a replacement.
+
 The assistant identifies the project, the branch the change should eventually join and any edits already in progress. It reads project instructions, relevant code, tests and existing decisions. It also checks whether it can run the app, access GitHub and use additional assistants. If something is missing, it explains which steps are affected.
 
 It looks for answers in the project before asking you. For non-trivial requests, `factory-grill` runs quick decision-tree rounds presenting unblocked questions (`Q1`, `Q2`, ...) with recommended defaults plus proactive improvement ideas (`I1`, `I2`, ...) grounded in your codebase until you're satisfied (or fast-track with `"accept all defaults"` / `"skip grill"`). Trivial single-label tweaks skip grilling automatically. Settled answers flow straight into `factory-design` so nothing is asked twice.
@@ -83,7 +85,7 @@ The plan also covers what could go wrong and what must keep working. Here the ol
 
 The coordinator keeps a list of tasks, owners, files, progress and results. If the tool allows several assistants, one can inspect the restore behavior while another prepares unrelated tests. Only one person or assistant edits the same files at a time. If both tasks need the invoice list, they run in order.
 
-When the tool allows model selection, the coordinator matches each task to an available model and its tools. For example, the person or assistant checking the interface needs access to a browser. Each helper receives the relevant decisions, allowed files and expected checks. The coordinator combines the work and checks the whole result. It alone posts to GitHub. When the host offers only one model, the assistant performs the roles in sequence and identifies a self-review.
+The coordinator gives each task to the model you chose for that kind of work and checks that it has the right tools. For example, the person or assistant checking the interface needs access to a browser. Each helper receives the relevant decisions, allowed files and expected checks. The coordinator combines the work and checks the whole result. It alone posts to GitHub. When the host offers only one model, the assistant performs the roles in sequence and identifies a self-review.
 
 If a helper goes quiet, the coordinator checks whether it is still editing before assigning its files again. It can retry a temporary interruption once after the first attempt stops. A failed test, conflicting edit or missing permission needs investigation. Changing assistants does not reset the retry count.
 
@@ -162,13 +164,13 @@ The coordinator keeps a private progress record and refreshes it after meaningfu
 2. **Bring the right files.** If both assistants can see the same working folder, the prompt may be enough. On another machine or in ChatGPT, attach the reviewed files the next assistant needs, including new files and edits you haven’t committed. A path alone cannot transfer a file. You choose what to share.
 3. **Resume carefully.** The receiving assistant checks the actual files, permissions, approvals and GitHub status. If creating a draft timed out, it first looks for that draft. It preserves newer edits, reuses the same issue and resumes the first unfinished step it can safely complete.
 
-See [filled-in handoffs from Claude Code to Codex and ChatGPT](../examples/continuation.md). The switch is manual. Software Factory does not send your project to another provider.
+See [filled-in handoffs from Claude Code to Codex and ChatGPT](../examples/continuation.md). The switch is manual. Software Factory sends project files to another provider only if you chose that provider’s agent for part of the run.
 
 ## How the skills work together
 
 | Skill | What it returns |
 | --- | --- |
-| [software-factory](../skills/software-factory/SKILL.md) | One tracking issue, completion-loop control, progress comments, checkpoints and a final report |
+| [software-factory](../skills/software-factory/SKILL.md) | Your model choices, one tracking issue, completion-loop control, progress comments, checkpoints and a final report |
 | [factory-grill](../skills/factory-grill/SKILL.md) | Codebase-grounded decision rounds (`Q` with defaults + `I` improvement ideas) and an Agreed Decision Brief |
 | [factory-design](../skills/factory-design/SKILL.md) | Issue context, focused questions, frozen acceptance criteria, clickable HTML and an explicit decision |
 | [factory-plan](../skills/factory-plan/SKILL.md) | Immutable task and criterion manifest with dependencies, risks, seed needs, ownership and proof |

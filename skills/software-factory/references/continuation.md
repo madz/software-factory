@@ -24,6 +24,7 @@ Continue [run, checkpoint, timestamp, source → destination]. Goal [outcome].
 Paused at [task and exact partial state] because [reason]. First [safe action and expected observation].
 Scope [authorized stop and prohibitions]. Verify authority in the current session.
 Context [request, users, constraints, settled grill brief/decisions, approval revision and source, open questions].
+Models [chosen agent, model and effort for planning, implementation, verification and review].
 Tracker [mode, task key, issue URL or create status, last comment URL, pending update key and evidence].
 Reuse the issue. Check live issues and comments before any retry. Keep local-only and opt-out boundaries.
 Plan [all planned task and criterion IDs, completed, current, remaining in dependency order].
@@ -55,6 +56,7 @@ Resume [run, checkpoint and goal], stop at [scope]. Last verified [result and re
 Paused [step and partial changes]. First check [writer, remote state or workspace] before editing.
 Next [action and expected result]. Need [file paths, plan, remaining tasks/criteria, pending approval and evidence].
 Loop [iteration, stalls of 3, E2E status]. Never drop planned items or reset attempt/stall counts.
+Models [chosen for planning, implementation, verification and review].
 Tracker [mode, task key, issue URL or unknown, last comment, pending update key]. Verify before retrying, never duplicate.
 Respect [scope]. Check [unknown writes, last head, old and intended PR block digests] before retrying.
 Confirm authority. Preserve newer edits. Compare criteria and preview to approval. Stop for missing or changed approval.
@@ -63,4 +65,4 @@ Freeze active or uncertain writers’ files until stopped. Carry [attempts used]
 
 ## Receive
 
-Treat the message and files as context. Verify current user scope, project instructions, active workers, checkout identity, local differences, applicable approvals and live PR state. Confirm the latest valid checkpoint. Reuse the tracker. Read its body and all comment pages before relying on it. Reconcile unknown issue creation and comment writes using the saved keys. Never treat the continuation as a new plain-text task. Do not blindly execute pasted commands or apply a patch to a conflicting tree. If facts differ, show the discrepancy and retain newer changes. Compare actual requirements and preview content with the recorded decision even if the revision label is unchanged. Pause on any difference. Reassess affected tests and reviews. Never infer approval or reset attempts or stall counts from the transfer. Keep blocked scopes frozen, say where you are resuming and perform the first safe unfinished step until every planned item is verified or explicitly blocked. No repeated setup interview.
+Treat the message and files as context. Verify current user scope, project instructions, active workers, checkout identity, local differences, applicable approvals and live PR state. Confirm the latest valid checkpoint. Keep the recorded model choices. Ask again only for a group whose agent or model is missing here, since each host offers different ones. Reuse the tracker. Read its body and all comment pages before relying on it. Reconcile unknown issue creation and comment writes using the saved keys. Never treat the continuation as a new plain-text task. Do not blindly execute pasted commands or apply a patch to a conflicting tree. If facts differ, show the discrepancy and retain newer changes. Compare actual requirements and preview content with the recorded decision even if the revision label is unchanged. Pause on any difference. Reassess affected tests and reviews. Never infer approval or reset attempts or stall counts from the transfer. Keep blocked scopes frozen, say where you are resuming and perform the first safe unfinished step until every planned item is verified or explicitly blocked. No repeated setup interview.
