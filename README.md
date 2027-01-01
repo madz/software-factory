@@ -1,8 +1,8 @@
 # Software Factory
 
-Describe what you want to change or share a GitHub issue. Your coding assistant grills the idea with sharp questions and improvement suggestions until you're satisfied, shows you a product-matched clickable preview, explains the plan in plain terms, loops until every planned item is built and verified live in a real localhost browser or phone emulator, exports a visual HTML proof report to chat and your GitHub issue, audits the diff, and prepares a **pull request (PR)**.
+Describe what you want to change or share a GitHub issue. Your coding assistant asks which AI models to use, grills the idea with sharp questions and improvement suggestions until you're satisfied, shows you a product-matched clickable preview, explains the plan in plain terms, loops until every planned item is built and verified live in a real localhost browser or phone emulator, exports a visual HTML proof report to chat and your GitHub issue, audits the diff, and prepares a **pull request (PR)**.
 
-[Install or update](#install-or-update-software-factory) · [Try it](#start-in-one-minute) · [Meet the skills](#how-the-skills-work-together) · [Flowchart](#how-software-factory-works) · [Switch assistants](#running-out-of-context) · [Uninstall](#uninstall-software-factory)
+[Install or update](#install-or-update-software-factory) · [Try it](#start-in-one-minute) · [Choose models](#choose-your-models) · [Meet the skills](#how-the-skills-work-together) · [Flowchart](#how-software-factory-works) · [Switch assistants](#running-out-of-context) · [Uninstall](#uninstall-software-factory)
 
 <a name="how-to-install-software-factory"></a>
 <a name="how-to-update-software-factory"></a>
@@ -125,6 +125,30 @@ A **draft** is a first version of the PR. **Merging** adds the reviewed changes 
 | `ready only` | Marks the PR ready for review |
 | `full run` | Merges only when authorized and all required checks and reviews pass |
 
+## Choose your models
+
+Before a new run does anything else, it checks which AI agents and models work on your machine and asks which to use. It does not open your project until you answer. The names below are only an example. You see what your own machine offers.
+
+| Work | What it covers | Example choice |
+| --- | --- | --- |
+| **Planning** | Questions, preview and plan | Claude Code with Opus |
+| **Implementation** | Building and fixes | Codex on its default model |
+| **Verification and review** | Live checks, proof and code review | Claude Code with Opus |
+
+Reply `defaults` to accept the suggestions. To skip the question, name the models in your request.
+
+```text
+Use Software Factory on #42, draft only. Plan with Opus, implement with Codex
+on its default model, and verify and review with Opus.
+```
+
+- **Agents must be ready to use.** Only agents already installed and responding are offered. The assistant never installs anything or signs in for you. With one model available, it says so and continues.
+- **Other providers see your files.** Choosing another provider's agent sends it the relevant project files and uses that account's allowance. Your choice covers that run only.
+- **Your choices stick.** They carry through resumes and handoffs. If a model stops working, the assistant asks for a replacement and never switches silently.
+- **The assistant you started keeps coordinating** on its own model. Switch models in that app to change it.
+
+[See how detection works](skills/software-factory/references/model-selection.md)
+
 ## How the skills work together
 
 A **skill** is a set of instructions your assistant follows for a specific job. Start with `software-factory`. It coordinates the other ten skills in a strict completion loop, even when one assistant does all the work. Select a skill name to read its instructions.
@@ -201,7 +225,6 @@ flowchart TD
 
 The coordinator keeps iterating until every planned task and approved criterion passes on the latest integrated revision. Transient interruptions allow one retry (max 2 attempts); repeated identical failures trip a 3-stall circuit breaker so a blocked run escalates or hands off cleanly instead of looping forever. Merging waits for all required approvals.
 
-- **You choose the models** — Before doing anything else, a new run detects the AI agents and models on your machine and asks which to use for planning, implementation, and verification and review. Say `defaults` to accept its suggestions, or name models in your request to skip the question. Picking another provider’s agent shares the relevant project files with it. [See how detection works](skills/software-factory/references/model-selection.md).
 - **Decision-tree grilling (`factory-grill`)** — Before building a mockup (or anytime you want to stress-test a plan), inspects your repo first, runs quick rounds of frontier questions (`Q` with recommended defaults) plus proactive codebase-grounded improvement ideas (`I` with impact/effort), supports fast-track shortcuts (`"accept all defaults"`, `"skip grill"`), and hands an Agreed Decision Brief straight to `factory-design` so nothing is asked twice.
 - **Strict completion loop** — Once approved, planned tasks and criteria are frozen; nothing is quietly dropped or deferred as follow-up. Wire `check.py check-loop .factory/run.json` from the skill's `scripts` folder into host stop hooks for a deterministic exit gate ([details](docs/checks.md#wiring-check-loop-as-a-deterministic-stop-hook)).
 - **Live E2E verification (`factory-verify`)** — Runs end-to-end checks interactively in a **real localhost browser or phone emulator/simulator** connected to a local Firebase Emulator, local server or explicitly authorized staging server (rather than relying solely on headless or script-only checks), hard-aborts on production endpoints or live prod credentials, seeds deterministic data, validates real flows plus hard-reload backend persistence and holdout edge cases, and tears down cleanly. Target repos can optionally add a `factory.json` contract ([example](examples/e2e-verify.md)).
