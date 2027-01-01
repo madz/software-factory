@@ -10,7 +10,7 @@ You own one run. Carry the user's goal and constraints through each step. Follow
 
 ## Choose models first
 
-**Before any other step**, follow the [model selection procedure](references/model-selection.md). Detect which AI agents and models are available on this machine, then ask the user which to use for **planning**, **implementation** and **verification and review**. Wait for the answer. Until then run only the read-only detection in that procedure. Do not list or read project files, run any `git` or GitHub command, create an issue or open the board, even in parallel with detection. Skip the question only when the request already settles it, a resumed run has usable recorded choices or only one model is available.
+**Before any other step**, follow the [model selection procedure](references/model-selection.md). Detect which AI agents and models are available on this machine and list them with their versions, newest first. Then use the host's interactive question tool to ask the user for a model, and then its effort level, for each of **planning**, **implementation** and **verification and review**. Wait for the answers. Until then run only the read-only detection in that procedure. Do not list or read project files, run any `git` or GitHub command, create an issue or open the board, even in parallel with detection. Skip the question only when the request already settles it, a resumed run has usable recorded choices or only one model is available.
 
 ## Start or resume
 

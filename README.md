@@ -127,22 +127,29 @@ A **draft** is a first version of the PR. **Merging** adds the reviewed changes 
 
 ## Choose your models
 
-Before a new run does anything else, it checks which AI agents and models work on your machine and asks which to use. It does not open your project until you answer. The names below are only an example. You see what your own machine offers.
+Before a new run does anything else, it checks which AI agents and models work on your machine. It does not open your project until you answer.
 
-| Work | What it covers | Example choice |
-| --- | --- | --- |
-| **Planning** | Questions, preview and plan | Claude Code with Opus |
-| **Implementation** | Building and fixes | Codex on its default model |
-| **Verification and review** | Live checks, proof and code review | Claude Code with Opus |
+1. **See your models.** They are listed with their versions, newest first for each agent.
+2. **Pick a model** for planning, implementation, and verification and review.
+3. **Pick an effort level** for each one. You only see the levels that model supports. Higher effort usually means deeper thinking, more time and more of your allowance.
 
-Reply `defaults` to accept the suggestions. To skip the question, name the models in your request.
+In apps with built-in questions, such as Claude Code, you choose from a list. Elsewhere you reply in chat with the numbers shown. The names below are only an example.
+
+| Work | What it covers | Example model | Example effort |
+| --- | --- | --- | --- |
+| **Planning** | Questions, preview and plan | Claude Code with Opus | High |
+| **Implementation** | Building and fixes | Codex on its default model | Medium |
+| **Verification and review** | Live checks, proof and code review | Claude Code with Opus | High |
+
+Reply `defaults` to accept the suggestions. To skip the questions, name the models and effort in your request.
 
 ```text
-Use Software Factory on #42, draft only. Plan with Opus, implement with Codex
-on its default model, and verify and review with Opus.
+Use Software Factory on #42, draft only. Plan with Opus on high effort,
+implement with Codex on its default model and effort, and verify and review
+with Opus on high effort.
 ```
 
-- **Agents must be ready to use.** Only agents already installed and responding are offered. The assistant never installs anything or signs in for you. With one model available, it says so and continues.
+- **Agents must be ready to use.** Only agents already installed and responding are offered. The assistant never installs anything or signs in for you. With one model available, it only asks about effort.
 - **Other providers see your files.** Choosing another provider's agent sends it the relevant project files and uses that account's allowance. Your choice covers that run only.
 - **Your choices stick.** They carry through resumes and handoffs. If a model stops working, the assistant asks for a replacement and never switches silently.
 - **The assistant you started keeps coordinating** on its own model. Switch models in that app to change it.
